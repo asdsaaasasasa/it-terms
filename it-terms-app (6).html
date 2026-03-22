@@ -1,0 +1,1961 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>IT Terms — Англо-Русский Словарь</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:ital,wght@0,400;0,700;1,400&family=Onest:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0e1a;
+    --surface: #111827;
+    --surface2: #1a2235;
+    --surface3: #212d42;
+    --accent: #00d4ff;
+    --accent2: #7c3aed;
+    --accent3: #10b981;
+    --accent4: #f59e0b;
+    --danger: #ef4444;
+    --text: #e2e8f0;
+    --text-muted: #64748b;
+    --text-dim: #94a3b8;
+    --border: rgba(255,255,255,0.07);
+    --glow: 0 0 20px rgba(0,212,255,0.15);
+    --card-radius: 16px;
+    --radius: 10px;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Onest', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* ── GRID BG ── */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(0,212,255,0.03) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(0,212,255,0.03) 1px, transparent 1px);
+    background-size: 40px 40px;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* ── SPLASH ── */
+  #splash {
+    position: fixed; inset: 0; z-index: 1000;
+    background: var(--bg);
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    gap: 20px;
+    transition: opacity 0.6s ease, visibility 0.6s;
+  }
+  #splash.hidden { opacity: 0; visibility: hidden; }
+  .splash-logo {
+    font-family: 'Space Mono', monospace;
+    font-size: clamp(2.5rem, 8vw, 5rem);
+    font-weight: 700;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    letter-spacing: -2px;
+    animation: pulse 2s ease-in-out infinite;
+  }
+  .splash-sub { color: var(--text-muted); font-size: 1rem; letter-spacing: 4px; text-transform: uppercase; }
+  .splash-bar {
+    width: 200px; height: 3px;
+    background: var(--surface3);
+    border-radius: 3px;
+    overflow: hidden;
+    margin-top: 10px;
+  }
+  .splash-bar-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--accent), var(--accent2));
+    border-radius: 3px;
+    animation: loadbar 1.8s ease forwards;
+  }
+  @keyframes loadbar { from{width:0} to{width:100%} }
+  @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.7} }
+
+  /* ── APP SHELL ── */
+  #app { position: relative; z-index: 1; max-width: 420px; margin: 0 auto; min-height: 100vh; display: flex; flex-direction: column; }
+
+  /* ── HEADER ── */
+  .app-header {
+    padding: 20px 20px 0;
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .app-logo {
+    font-family: 'Space Mono', monospace;
+    font-size: 1.3rem; font-weight: 700;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+  .xp-pill {
+    display: flex; align-items: center; gap: 6px;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 5px 12px;
+    font-size: 0.8rem; font-weight: 600;
+    color: var(--accent4);
+  }
+  .xp-pill svg { width:14px; height:14px; }
+
+  /* ── STREAK ── */
+  .streak-bar {
+    margin: 12px 20px 0;
+    padding: 10px 14px;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    display: flex; align-items: center; gap: 10px;
+    font-size: 0.8rem;
+  }
+  .streak-fire { font-size: 1.2rem; }
+  .streak-info { flex: 1; }
+  .streak-label { color: var(--text-muted); }
+  .streak-val { color: var(--accent4); font-weight: 700; }
+  .streak-dots { display: flex; gap: 4px; }
+  .streak-dot {
+    width: 8px; height: 8px; border-radius: 50%;
+    background: var(--surface3);
+    transition: background 0.3s;
+  }
+  .streak-dot.done { background: var(--accent4); box-shadow: 0 0 6px var(--accent4); }
+
+  /* ── NAV TABS ── */
+  .nav-tabs {
+    margin: 16px 20px 0;
+    display: flex; gap: 6px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--card-radius);
+    padding: 5px;
+  }
+  .nav-tab {
+    flex: 1; padding: 8px 4px;
+    border: none; background: none; cursor: pointer;
+    border-radius: 10px;
+    color: var(--text-muted);
+    font-family: 'Onest', sans-serif;
+    font-size: 0.72rem; font-weight: 600;
+    display: flex; flex-direction: column; align-items: center; gap: 4px;
+    transition: all 0.2s;
+    text-transform: uppercase; letter-spacing: 0.5px;
+  }
+  .nav-tab svg { width: 18px; height: 18px; }
+  .nav-tab.active {
+    background: var(--surface3);
+    color: var(--accent);
+    box-shadow: var(--glow);
+  }
+  .nav-tab:hover:not(.active) { color: var(--text-dim); }
+
+  /* ── PAGES ── */
+  .page { display: none; padding: 16px 20px 100px; flex: 1; }
+  .page.active { display: block; animation: fadeUp 0.3s ease; }
+  @keyframes fadeUp { from{opacity:0;transform:translateY(10px)} to{opacity:1;transform:translateY(0)} }
+
+  /* ── SECTION TITLE ── */
+  .section-title {
+    font-size: 1.3rem; font-weight: 800;
+    color: var(--text);
+    margin-bottom: 4px;
+  }
+  .section-sub { font-size: 0.82rem; color: var(--text-muted); margin-bottom: 16px; }
+
+  /* ── CATEGORY CHIPS ── */
+  .cat-chips { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 16px; }
+  .chip {
+    padding: 5px 12px;
+    border-radius: 20px;
+    font-size: 0.75rem; font-weight: 600;
+    border: 1px solid var(--border);
+    background: var(--surface2);
+    color: var(--text-muted);
+    cursor: pointer;
+    transition: all 0.2s;
+    white-space: nowrap;
+  }
+  .chip.active { background: var(--accent); border-color: var(--accent); color: #000; }
+
+  /* ── TERM CARDS ── */
+  .term-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--card-radius);
+    padding: 16px;
+    margin-bottom: 10px;
+    cursor: pointer;
+    transition: all 0.25s;
+    position: relative;
+    overflow: hidden;
+  }
+  .term-card::before {
+    content: '';
+    position: absolute; left: 0; top: 0; bottom: 0; width: 3px;
+    border-radius: 3px 0 0 3px;
+    background: var(--accent);
+    opacity: 0;
+    transition: opacity 0.2s;
+  }
+  .term-card:hover { border-color: rgba(0,212,255,0.3); transform: translateX(3px); }
+  .term-card:hover::before { opacity: 1; }
+  .term-card.learned { border-color: rgba(16,185,129,0.3); }
+  .term-card.learned::before { background: var(--accent3); opacity: 1; }
+
+  .card-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
+  .card-en {
+    font-family: 'Space Mono', monospace;
+    font-size: 1rem; font-weight: 700;
+    color: var(--accent);
+  }
+  .card-ru { font-size: 0.85rem; color: var(--text-dim); margin-top: 3px; font-weight: 500; }
+  .card-emoji { font-size: 1.6rem; flex-shrink: 0; }
+  .card-category {
+    display: inline-block;
+    font-size: 0.65rem; font-weight: 700;
+    text-transform: uppercase; letter-spacing: 0.5px;
+    padding: 2px 8px; border-radius: 20px;
+    margin-top: 8px;
+  }
+  .cat-network { background: rgba(0,212,255,0.1); color: var(--accent); }
+  .cat-devices { background: rgba(124,58,237,0.1); color: #a78bfa; }
+  .cat-security { background: rgba(239,68,68,0.1); color: #fca5a5; }
+  .cat-interface { background: rgba(16,185,129,0.1); color: var(--accent3); }
+  .cat-software { background: rgba(245,158,11,0.1); color: var(--accent4); }
+  .cat-data { background: rgba(236,72,153,0.1); color: #f9a8d4; }
+
+  .card-actions { display: flex; gap: 8px; margin-top: 12px; align-items: center; }
+  .btn-sound {
+    width: 32px; height: 32px; border-radius: 50%;
+    background: var(--surface3);
+    border: 1px solid var(--border);
+    color: var(--accent);
+    cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    transition: all 0.2s; flex-shrink: 0;
+  }
+  .btn-sound:hover { background: var(--accent); color: #000; }
+  .btn-sound svg { width: 14px; height: 14px; }
+  .btn-learn {
+    flex: 1; padding: 7px 12px;
+    border-radius: 8px;
+    background: var(--surface3);
+    border: 1px solid var(--border);
+    color: var(--text-dim);
+    font-family: 'Onest', sans-serif;
+    font-size: 0.75rem; font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .btn-learn:hover { background: var(--accent3); color: #000; border-color: var(--accent3); }
+  .btn-learn.done { background: rgba(16,185,129,0.15); color: var(--accent3); border-color: rgba(16,185,129,0.3); }
+
+  /* ── FLASHCARD MODE ── */
+  #flashcard-page { text-align: center; }
+  .fc-progress-wrap { display: flex; align-items: center; gap: 10px; margin-bottom: 20px; }
+  .fc-progress-bar {
+    flex: 1; height: 6px;
+    background: var(--surface3);
+    border-radius: 3px;
+    overflow: hidden;
+  }
+  .fc-progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--accent), var(--accent2));
+    border-radius: 3px;
+    transition: width 0.4s ease;
+  }
+  .fc-count { font-size: 0.8rem; color: var(--text-muted); white-space: nowrap; font-family: 'Space Mono', monospace; }
+
+  .flashcard-scene {
+    perspective: 1000px;
+    height: 260px;
+    margin-bottom: 20px;
+    cursor: pointer;
+  }
+  .flashcard-inner {
+    width: 100%; height: 100%;
+    position: relative;
+    transform-style: preserve-3d;
+    transition: transform 0.55s cubic-bezier(0.4,0,0.2,1);
+  }
+  .flashcard-inner.flipped { transform: rotateY(180deg); }
+  .flashcard-face {
+    position: absolute; inset: 0;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    backface-visibility: hidden;
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    padding: 24px;
+    gap: 12px;
+  }
+  .flashcard-face.back { transform: rotateY(180deg); }
+  .fc-emoji { font-size: 3rem; }
+  .fc-en {
+    font-family: 'Space Mono', monospace;
+    font-size: 1.8rem; font-weight: 700;
+    color: var(--accent);
+    line-height: 1;
+  }
+  .fc-hint { font-size: 0.78rem; color: var(--text-muted); letter-spacing: 2px; text-transform: uppercase; }
+  .fc-ru { font-size: 1.3rem; font-weight: 700; color: var(--text); }
+  .fc-example { font-size: 0.82rem; color: var(--text-muted); font-style: italic; line-height: 1.5; margin-top: 4px; }
+  .fc-category-tag {
+    font-size: 0.7rem; font-weight: 700; text-transform: uppercase; letter-spacing: 1px;
+    padding: 3px 10px; border-radius: 20px;
+  }
+
+  .fc-btn-row { display: flex; gap: 10px; margin-bottom: 16px; }
+  .fc-btn {
+    flex: 1; padding: 14px;
+    border-radius: var(--card-radius);
+    border: 1px solid var(--border);
+    font-family: 'Onest', sans-serif;
+    font-size: 0.85rem; font-weight: 700;
+    cursor: pointer;
+    transition: all 0.2s;
+    display: flex; align-items: center; justify-content: center; gap: 8px;
+  }
+  .fc-btn.skip { background: var(--surface2); color: var(--text-muted); }
+  .fc-btn.skip:hover { border-color: var(--danger); color: var(--danger); }
+  .fc-btn.know { background: rgba(16,185,129,0.1); color: var(--accent3); border-color: rgba(16,185,129,0.3); }
+  .fc-btn.know:hover { background: var(--accent3); color: #000; }
+  .fc-btn.sound-btn {
+    flex: 0 0 48px;
+    background: var(--surface2);
+    color: var(--accent);
+  }
+  .fc-btn.sound-btn:hover { background: var(--accent); color: #000; }
+  .fc-btn svg { width: 16px; height: 16px; }
+
+  /* ── QUIZ ── */
+  #quiz-page {}
+  .quiz-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 20px; }
+  .quiz-score-pill {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 5px 12px;
+    font-size: 0.8rem; font-weight: 700;
+    display: flex; gap: 8px;
+  }
+  .score-correct { color: var(--accent3); }
+  .score-wrong { color: var(--danger); }
+  .quiz-timer {
+    font-family: 'Space Mono', monospace;
+    font-size: 1rem; font-weight: 700;
+    color: var(--accent);
+  }
+  .quiz-timer.urgent { color: var(--danger); animation: blink 0.5s step-end infinite; }
+  @keyframes blink { 50%{opacity:0.3} }
+
+  .quiz-question-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--card-radius);
+    padding: 24px;
+    text-align: center;
+    margin-bottom: 16px;
+    min-height: 120px;
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center; gap: 8px;
+  }
+  .quiz-q-emoji { font-size: 2.2rem; }
+  .quiz-q-text {
+    font-family: 'Space Mono', monospace;
+    font-size: 1.4rem; font-weight: 700;
+    color: var(--accent);
+  }
+  .quiz-q-sub { font-size: 0.8rem; color: var(--text-muted); }
+
+  .quiz-options { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .quiz-opt {
+    background: var(--surface2);
+    border: 2px solid var(--border);
+    border-radius: var(--card-radius);
+    padding: 14px 10px;
+    text-align: center;
+    cursor: pointer;
+    font-family: 'Onest', sans-serif;
+    font-size: 0.88rem; font-weight: 600;
+    color: var(--text-dim);
+    transition: all 0.2s;
+    min-height: 64px;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .quiz-opt:hover:not(.disabled) { border-color: var(--accent); color: var(--text); }
+  .quiz-opt.correct { background: rgba(16,185,129,0.15); border-color: var(--accent3); color: var(--accent3); }
+  .quiz-opt.wrong { background: rgba(239,68,68,0.1); border-color: var(--danger); color: var(--danger); }
+  .quiz-opt.disabled { cursor: default; }
+
+  .quiz-feedback {
+    margin-top: 14px; padding: 12px 16px;
+    border-radius: var(--radius);
+    font-size: 0.85rem; font-weight: 600;
+    text-align: center;
+    display: none;
+  }
+  .quiz-feedback.show { display: block; animation: fadeUp 0.3s; }
+  .quiz-feedback.ok { background: rgba(16,185,129,0.1); color: var(--accent3); border: 1px solid rgba(16,185,129,0.3); }
+  .quiz-feedback.fail { background: rgba(239,68,68,0.08); color: #fca5a5; border: 1px solid rgba(239,68,68,0.2); }
+
+  .btn-next-q {
+    width: 100%; margin-top: 12px;
+    padding: 14px;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    border: none; border-radius: var(--card-radius);
+    color: #fff; font-family: 'Onest', sans-serif;
+    font-size: 0.9rem; font-weight: 700;
+    cursor: pointer;
+    transition: opacity 0.2s;
+    display: none;
+  }
+  .btn-next-q.show { display: block; }
+  .btn-next-q:hover { opacity: 0.9; }
+
+  /* Quiz type selector */
+  .quiz-type-row { display: flex; gap: 8px; margin-bottom: 16px; }
+  .quiz-type-btn {
+    flex: 1; padding: 9px;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    color: var(--text-muted);
+    font-family: 'Onest', sans-serif;
+    font-size: 0.75rem; font-weight: 600;
+    cursor: pointer;
+    text-align: center;
+    transition: all 0.2s;
+  }
+  .quiz-type-btn.active { background: var(--accent2); border-color: var(--accent2); color: #fff; }
+
+  /* ── STATS ── */
+  #stats-page {}
+  .stats-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 16px; }
+  .stat-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--card-radius);
+    padding: 16px;
+    text-align: center;
+  }
+  .stat-val {
+    font-family: 'Space Mono', monospace;
+    font-size: 2rem; font-weight: 700;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+  .stat-label { font-size: 0.75rem; color: var(--text-muted); margin-top: 4px; text-transform: uppercase; letter-spacing: 0.5px; }
+
+  .progress-section { margin-bottom: 16px; }
+  .progress-section-title { font-size: 0.9rem; font-weight: 700; margin-bottom: 10px; color: var(--text-dim); }
+  .cat-progress-row {
+    display: flex; align-items: center; gap: 10px;
+    margin-bottom: 8px;
+  }
+  .cat-progress-label { font-size: 0.8rem; width: 90px; flex-shrink: 0; color: var(--text-dim); }
+  .cat-progress-bar {
+    flex: 1; height: 8px; background: var(--surface3); border-radius: 4px; overflow: hidden;
+  }
+  .cat-progress-fill {
+    height: 100%; border-radius: 4px;
+    transition: width 0.6s ease;
+  }
+  .cat-progress-pct { font-size: 0.75rem; color: var(--text-muted); width: 32px; text-align: right; font-family: 'Space Mono', monospace; }
+
+  .achievements-section { margin-top: 16px; }
+  .achievements-title { font-size: 0.9rem; font-weight: 700; margin-bottom: 10px; color: var(--text-dim); }
+  .achievements-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+  .ach-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--card-radius);
+    padding: 12px 8px;
+    text-align: center;
+    transition: all 0.2s;
+  }
+  .ach-card.earned { border-color: rgba(245,158,11,0.4); background: rgba(245,158,11,0.05); }
+  .ach-emoji { font-size: 1.6rem; filter: grayscale(1); opacity: 0.4; }
+  .ach-card.earned .ach-emoji { filter: none; opacity: 1; }
+  .ach-name { font-size: 0.65rem; color: var(--text-muted); margin-top: 4px; line-height: 1.2; }
+  .ach-card.earned .ach-name { color: var(--accent4); }
+
+  /* ── TOAST ── */
+  .toast {
+    position: fixed; bottom: 90px; left: 50%; transform: translateX(-50%);
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 10px 20px;
+    font-size: 0.85rem; font-weight: 600;
+    z-index: 500;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.3s;
+    white-space: nowrap;
+    max-width: 90vw;
+  }
+  .toast.show { opacity: 1; }
+  .toast.green { border-color: rgba(16,185,129,0.4); color: var(--accent3); }
+  .toast.blue { border-color: rgba(0,212,255,0.4); color: var(--accent); }
+  .toast.gold { border-color: rgba(245,158,11,0.4); color: var(--accent4); }
+
+  /* ── SEARCH ── */
+  .search-wrap {
+    position: relative; margin-bottom: 14px;
+  }
+  .search-input {
+    width: 100%; padding: 11px 16px 11px 40px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    color: var(--text);
+    font-family: 'Onest', sans-serif;
+    font-size: 0.88rem;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+  .search-input::placeholder { color: var(--text-muted); }
+  .search-input:focus { border-color: rgba(0,212,255,0.4); }
+  .search-icon { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); width: 16px; height: 16px; color: var(--text-muted); pointer-events: none; }
+
+  /* ── DETAIL MODAL ── */
+  .modal-overlay {
+    position: fixed; inset: 0; z-index: 200;
+    background: rgba(0,0,0,0.7);
+    backdrop-filter: blur(4px);
+    display: none;
+    align-items: flex-end;
+  }
+  .modal-overlay.show { display: flex; }
+  .modal-sheet {
+    width: 100%; max-width: 420px; margin: 0 auto;
+    background: var(--surface);
+    border-radius: 24px 24px 0 0;
+    border: 1px solid var(--border);
+    border-bottom: none;
+    padding: 20px 24px 40px;
+    animation: slideUp 0.35s cubic-bezier(0.4,0,0.2,1);
+    max-height: 80vh;
+    overflow-y: auto;
+  }
+  @keyframes slideUp { from{transform:translateY(100%)} to{transform:translateY(0)} }
+  .modal-drag { width: 36px; height: 4px; background: var(--surface3); border-radius: 2px; margin: 0 auto 20px; }
+  .modal-emoji { font-size: 3rem; text-align: center; display: block; margin-bottom: 12px; }
+  .modal-en {
+    font-family: 'Space Mono', monospace;
+    font-size: 2rem; font-weight: 700;
+    color: var(--accent);
+    text-align: center; margin-bottom: 6px;
+  }
+  .modal-ru { font-size: 1.1rem; color: var(--text-dim); text-align: center; margin-bottom: 16px; }
+  .modal-section-label { font-size: 0.7rem; text-transform: uppercase; letter-spacing: 2px; color: var(--text-muted); margin-bottom: 6px; font-weight: 700; }
+  .modal-example {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 12px 14px;
+    font-size: 0.85rem; line-height: 1.6;
+    color: var(--text-dim);
+    margin-bottom: 14px;
+    font-style: italic;
+  }
+  .modal-def {
+    font-size: 0.88rem; line-height: 1.65;
+    color: var(--text-dim);
+    margin-bottom: 14px;
+  }
+  .modal-close {
+    width: 100%; padding: 13px;
+    background: var(--surface3);
+    border: 1px solid var(--border);
+    border-radius: var(--card-radius);
+    color: var(--text-muted);
+    font-family: 'Onest', sans-serif;
+    font-size: 0.88rem; font-weight: 600;
+    cursor: pointer;
+    margin-top: 8px;
+  }
+  .modal-close:hover { color: var(--text); }
+  .modal-play-btn {
+    width: 100%; padding: 13px;
+    background: rgba(0,212,255,0.1);
+    border: 1px solid rgba(0,212,255,0.3);
+    border-radius: var(--card-radius);
+    color: var(--accent);
+    font-family: 'Onest', sans-serif;
+    font-size: 0.88rem; font-weight: 700;
+    cursor: pointer;
+    display: flex; align-items: center; justify-content: center; gap: 8px;
+    margin-bottom: 10px;
+  }
+  .modal-play-btn svg { width: 16px; height: 16px; }
+
+  /* ── HOME EXTRA ── */
+  .home-hero {
+    background: linear-gradient(135deg, rgba(0,212,255,0.08), rgba(124,58,237,0.08));
+    border: 1px solid rgba(0,212,255,0.15);
+    border-radius: 20px;
+    padding: 20px;
+    margin-bottom: 16px;
+    display: flex; align-items: center; gap: 16px;
+  }
+  .hero-text-main { font-size: 1.2rem; font-weight: 800; color: var(--text); line-height: 1.2; }
+  .hero-text-sub { font-size: 0.8rem; color: var(--text-muted); margin-top: 4px; }
+  .hero-icon { font-size: 2.8rem; flex-shrink: 0; }
+  .hero-btn {
+    display: block; width: 100%; padding: 12px;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    border: none; border-radius: var(--card-radius);
+    color: #fff; font-family: 'Onest', sans-serif;
+    font-size: 0.9rem; font-weight: 700;
+    cursor: pointer; text-align: center;
+    margin-top: 12px;
+    transition: opacity 0.2s;
+  }
+  .hero-btn:hover { opacity: 0.9; }
+  .daily-goal-section { margin-bottom: 16px; }
+  .goal-label { font-size: 0.8rem; color: var(--text-muted); margin-bottom: 6px; display: flex; justify-content: space-between; }
+  .goal-bar { height: 8px; background: var(--surface3); border-radius: 4px; overflow: hidden; }
+  .goal-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--accent3), var(--accent));
+    border-radius: 4px;
+    transition: width 0.5s ease;
+  }
+
+  .quick-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 16px; }
+  .qa-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--card-radius);
+    padding: 16px;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .qa-card:hover { border-color: rgba(0,212,255,0.3); transform: translateY(-2px); }
+  .qa-emoji { font-size: 1.5rem; margin-bottom: 8px; }
+  .qa-title { font-size: 0.85rem; font-weight: 700; color: var(--text); }
+  .qa-sub { font-size: 0.72rem; color: var(--text-muted); margin-top: 2px; }
+
+  .recently-section { margin-bottom: 16px; }
+  .recently-title { font-size: 0.9rem; font-weight: 700; color: var(--text-dim); margin-bottom: 10px; }
+  .recently-row { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 4px; }
+  .recently-row::-webkit-scrollbar { height: 3px; }
+  .recently-row::-webkit-scrollbar-track { background: transparent; }
+  .recently-row::-webkit-scrollbar-thumb { background: var(--surface3); border-radius: 2px; }
+  .recently-chip {
+    flex-shrink: 0;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 8px 12px;
+    cursor: pointer;
+    transition: border-color 0.2s;
+  }
+  .recently-chip:hover { border-color: rgba(0,212,255,0.3); }
+  .rc-en { font-family: 'Space Mono', monospace; font-size: 0.78rem; color: var(--accent); font-weight: 700; }
+  .rc-ru { font-size: 0.7rem; color: var(--text-muted); margin-top: 2px; }
+
+  /* ── BOTTOM NAV ── */
+  .bottom-nav {
+    position: fixed; bottom: 0; left: 50%; transform: translateX(-50%);
+    width: 100%; max-width: 420px;
+    background: var(--surface);
+    border-top: 1px solid var(--border);
+    display: flex;
+    backdrop-filter: blur(10px);
+    z-index: 100;
+  }
+  .bn-tab {
+    flex: 1; padding: 10px 4px 14px;
+    border: none; background: none;
+    cursor: pointer;
+    display: flex; flex-direction: column; align-items: center; gap: 3px;
+    color: var(--text-muted);
+    font-family: 'Onest', sans-serif;
+    font-size: 0.65rem; font-weight: 600;
+    text-transform: uppercase; letter-spacing: 0.5px;
+    transition: color 0.2s;
+    position: relative;
+  }
+  .bn-tab svg { width: 20px; height: 20px; }
+  .bn-tab.active { color: var(--accent); }
+  .bn-tab.active::before {
+    content: '';
+    position: absolute; top: 0; left: 50%; transform: translateX(-50%);
+    width: 24px; height: 2px;
+    background: var(--accent);
+    border-radius: 0 0 2px 2px;
+  }
+
+  /* ── EMPTY ── */
+  .empty-state { text-align: center; padding: 40px 20px; }
+  .empty-emoji { font-size: 3rem; margin-bottom: 12px; }
+  .empty-text { color: var(--text-muted); font-size: 0.9rem; }
+
+  /* QUIZ RESULT */
+  .quiz-result {
+    text-align: center; padding: 30px 0;
+    display: none;
+  }
+  .quiz-result.show { display: block; animation: fadeUp 0.4s; }
+  .result-emoji { font-size: 4rem; margin-bottom: 12px; }
+  .result-score { font-family: 'Space Mono', monospace; font-size: 3rem; font-weight: 700; }
+  .result-score.good { color: var(--accent3); }
+  .result-score.ok { color: var(--accent4); }
+  .result-score.bad { color: var(--danger); }
+  .result-label { font-size: 1rem; color: var(--text-muted); margin-top: 6px; margin-bottom: 24px; }
+  .btn-restart {
+    padding: 14px 32px;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    border: none; border-radius: var(--card-radius);
+    color: #fff; font-family: 'Onest', sans-serif;
+    font-size: 0.9rem; font-weight: 700;
+    cursor: pointer;
+  }
+</style>
+</head>
+<body>
+
+<!-- SPLASH -->
+<div id="splash">
+  <div class="splash-logo">IT·TERMS</div>
+  <div class="splash-sub">Англо-Русский Словарь</div>
+  <div class="splash-bar"><div class="splash-bar-fill"></div></div>
+</div>
+
+<!-- APP -->
+<div id="app">
+  <div class="app-header">
+    <div class="app-logo">IT·TERMS</div>
+    <div class="xp-pill">
+      <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+      <span id="xp-display">0 XP</span>
+    </div>
+  </div>
+
+  <div class="streak-bar">
+    <div class="streak-fire">🔥</div>
+    <div class="streak-info">
+      <div class="streak-label">Серия: <span class="streak-val" id="streak-val">0</span> дней</div>
+    </div>
+    <div class="streak-dots" id="streak-dots"></div>
+  </div>
+
+  <!-- HOME -->
+  <div id="home-page" class="page active">
+    <div class="home-hero">
+      <div class="hero-icon">💻</div>
+      <div>
+        <div class="hero-text-main">Изучай IT-термины каждый день</div>
+        <div class="hero-text-sub">Карточки · Тесты · Прогресс</div>
+        <button class="hero-btn" onclick="goToPage('flashcard-page'); switchTab('flashcard')">▶ Начать урок</button>
+      </div>
+    </div>
+
+    <div class="daily-goal-section">
+      <div class="goal-label">
+        <span>Дневная цель</span>
+        <span id="goal-progress-text">0 / 10 слов</span>
+      </div>
+      <div class="goal-bar"><div class="goal-fill" id="goal-fill" style="width:0%"></div></div>
+    </div>
+
+    <div class="quick-actions">
+      <div class="qa-card" onclick="goToPage('flashcard-page'); switchTab('flashcard')">
+        <div class="qa-emoji">🃏</div>
+        <div class="qa-title">Карточки</div>
+        <div class="qa-sub">Учи новые слова</div>
+      </div>
+      <div class="qa-card" onclick="goToPage('quiz-page'); switchTab('quiz'); startQuiz()">
+        <div class="qa-emoji">⚡</div>
+        <div class="qa-title">Тест</div>
+        <div class="qa-sub">Проверь знания</div>
+      </div>
+      <div class="qa-card" onclick="goToPage('dict-page'); switchTab('dict')">
+        <div class="qa-emoji">📖</div>
+        <div class="qa-title">Словарь</div>
+        <div class="qa-sub" id="dict-count-sub">200 терминов</div>
+      </div>
+      <div class="qa-card" onclick="goToPage('stats-page'); switchTab('stats'); renderStats()">
+        <div class="qa-emoji">📊</div>
+        <div class="qa-title">Прогресс</div>
+        <div class="qa-sub">Достижения</div>
+      </div>
+      <div class="qa-card" onclick="downloadApp()" style="grid-column:1/-1;">
+        <div class="qa-emoji">📥</div>
+        <div class="qa-title">Скачать приложение</div>
+        <div class="qa-sub">Сохрани файл на своё устройство — работает офлайн</div>
+      </div>
+      <div class="qa-card" onclick="goToPage('about-page'); switchTab('about')" style="grid-column:1/-1;">
+        <div class="qa-emoji">🖼️</div>
+        <div class="qa-title">О приложении</div>
+        <div class="qa-sub">Скриншоты создания · Как поделиться · Стек технологий</div>
+      </div>
+    </div>
+
+    <div class="recently-section" id="recently-section" style="display:none">
+      <div class="recently-title">Недавно изученные</div>
+      <div class="recently-row" id="recently-row"></div>
+    </div>
+  </div>
+
+  <!-- DICTIONARY -->
+  <div id="dict-page" class="page">
+    <div class="section-title">Словарь</div>
+    <div class="section-sub" id="dict-sub">Все термины</div>
+    <div class="search-wrap">
+      <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+      <input class="search-input" type="text" id="search-input" placeholder="Поиск термина..." oninput="renderDict()">
+    </div>
+    <div class="cat-chips" id="cat-chips"></div>
+    <div id="dict-list"></div>
+  </div>
+
+  <!-- FLASHCARDS -->
+  <div id="flashcard-page" class="page">
+    <div class="section-title">Карточки</div>
+    <div class="section-sub">Нажми на карточку — увидишь перевод</div>
+    <div class="fc-progress-wrap">
+      <div class="fc-progress-bar"><div class="fc-progress-fill" id="fc-progress" style="width:0%"></div></div>
+      <div class="fc-count" id="fc-count">1 / 20</div>
+    </div>
+    <div class="flashcard-scene" id="fc-scene" onclick="flipCard()">
+      <div class="flashcard-inner" id="fc-inner">
+        <div class="flashcard-face front" id="fc-front">
+          <div class="fc-emoji" id="fc-emoji">💻</div>
+          <div class="fc-en" id="fc-en">Loading...</div>
+          <div class="fc-hint">Нажми чтобы перевернуть</div>
+        </div>
+        <div class="flashcard-face back" id="fc-back">
+          <div class="fc-emoji" id="fc-emoji-b">💻</div>
+          <div class="fc-ru" id="fc-ru">Загрузка...</div>
+          <div class="fc-example" id="fc-example"></div>
+          <div class="fc-category-tag" id="fc-cat-tag"></div>
+        </div>
+      </div>
+    </div>
+    <div class="fc-btn-row">
+      <button class="fc-btn sound-btn" onclick="speakCurrent(event)" title="Произношение">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>
+      </button>
+      <button class="fc-btn skip" onclick="fcSkip()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m9 18 6-6-6-6"/></svg>
+        Пропустить
+      </button>
+      <button class="fc-btn know" onclick="fcKnow()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>
+        Знаю!
+      </button>
+    </div>
+    <div style="text-align:center;font-size:0.75rem;color:var(--text-muted)">
+      Знаю: <span id="fc-known-count" style="color:var(--accent3);font-weight:700">0</span> · 
+      Учу: <span id="fc-learning-count" style="color:var(--accent4);font-weight:700">0</span>
+    </div>
+  </div>
+
+  <!-- QUIZ -->
+  <div id="quiz-page" class="page">
+    <div class="section-title">Тест</div>
+    <div class="section-sub">Выбери правильный перевод</div>
+
+    <div class="quiz-type-row">
+      <button class="quiz-type-btn active" id="qt-en-ru" onclick="setQuizType('en-ru',this)">EN → RU</button>
+      <button class="quiz-type-btn" id="qt-ru-en" onclick="setQuizType('ru-en',this)">RU → EN</button>
+      <button class="quiz-type-btn" id="qt-emoji" onclick="setQuizType('emoji',this)">🖼 → EN</button>
+    </div>
+
+    <div id="quiz-active">
+      <div class="quiz-top">
+        <div class="quiz-score-pill">
+          <span class="score-correct">✓ <span id="q-correct">0</span></span>
+          <span class="score-wrong">✗ <span id="q-wrong">0</span></span>
+        </div>
+        <div class="quiz-timer" id="quiz-timer">10</div>
+      </div>
+      <div class="quiz-question-card">
+        <div class="quiz-q-emoji" id="qq-emoji">💻</div>
+        <div class="quiz-q-text" id="qq-text">?</div>
+        <div class="quiz-q-sub" id="qq-sub">Выбери перевод</div>
+      </div>
+      <div class="quiz-options" id="quiz-opts"></div>
+      <div class="quiz-feedback" id="quiz-fb"></div>
+      <button class="btn-next-q" id="btn-next-q" onclick="nextQuestion()">Следующий вопрос →</button>
+    </div>
+
+    <div class="quiz-result" id="quiz-result">
+      <div class="result-emoji" id="result-emoji">🎉</div>
+      <div class="result-score" id="result-score">0/10</div>
+      <div class="result-label" id="result-label">Отлично!</div>
+      <button class="btn-restart" onclick="startQuiz()">Пройти снова</button>
+    </div>
+  </div>
+
+  <!-- STATS -->
+  <div id="stats-page" class="page">
+    <div class="section-title">Прогресс</div>
+    <div class="section-sub">Твои достижения</div>
+    <div class="stats-grid">
+      <div class="stat-card"><div class="stat-val" id="s-learned">0</div><div class="stat-label">Изучено слов</div></div>
+      <div class="stat-card"><div class="stat-val" id="s-streak">0</div><div class="stat-label">Серия дней</div></div>
+      <div class="stat-card"><div class="stat-val" id="s-quizzes">0</div><div class="stat-label">Тестов пройдено</div></div>
+      <div class="stat-card"><div class="stat-val" id="s-xp">0</div><div class="stat-label">XP очков</div></div>
+    </div>
+    <div class="progress-section">
+      <div class="progress-section-title">По категориям</div>
+      <div id="cat-progress-list"></div>
+    </div>
+    <div class="achievements-section">
+      <div class="achievements-title">Достижения</div>
+      <div class="achievements-grid" id="achievements-grid"></div>
+    </div>
+
+    <!-- DOWNLOAD BUTTON -->
+    <div style="margin-top:20px;padding:16px;background:var(--surface);border:1px solid var(--border);border-radius:var(--card-radius);">
+      <div style="font-size:0.85rem;font-weight:700;color:var(--text);margin-bottom:6px;">📥 Скачать приложение</div>
+      <div style="font-size:0.75rem;color:var(--text-muted);margin-bottom:12px;">Сохрани копию файла на своё устройство — он работает без Интернета</div>
+      <button onclick="downloadApp()" style="width:100%;padding:13px;background:linear-gradient(135deg,var(--accent),var(--accent2));border:none;border-radius:var(--card-radius);color:#fff;font-family:'Onest',sans-serif;font-size:0.9rem;font-weight:700;cursor:pointer;">
+        ⬇ Скачать it-terms-app.html
+      </button>
+      <div style="margin-top:10px;font-size:0.72rem;color:var(--text-muted);line-height:1.5;">
+        Также можно поделиться через: <strong style="color:var(--accent)">Google Drive</strong> · <strong style="color:var(--accent)">Telegram</strong> · <strong style="color:var(--accent)">GitHub Pages</strong>
+      </div>
+    </div>
+  </div>
+
+  <!-- ABOUT / SCREENSHOTS -->
+  <div id="about-page" class="page">
+    <div class="section-title">О приложении</div>
+    <div class="section-sub">Как создавалось это приложение</div>
+
+    <!-- Screenshot 1: Data structure -->
+    <div style="background:var(--surface);border:1px solid var(--border);border-radius:var(--card-radius);padding:14px;margin-bottom:12px;">
+      <div style="font-size:0.8rem;font-weight:700;color:var(--accent);margin-bottom:10px;text-transform:uppercase;letter-spacing:1px;">Шаг 1 — Структура данных: 200 терминов</div>
+      <svg viewBox="0 0 360 160" xmlns="http://www.w3.org/2000/svg" style="width:100%;border-radius:8px;">
+        <rect width="360" height="160" fill="#111827"/>
+        <!-- Code editor look -->
+        <rect x="0" y="0" width="360" height="24" fill="#1a2235"/>
+        <circle cx="14" cy="12" r="4" fill="#ef4444"/>
+        <circle cx="28" cy="12" r="4" fill="#f59e0b"/>
+        <circle cx="42" cy="12" r="4" fill="#10b981"/>
+        <text x="90" y="16" fill="#64748b" font-family="monospace" font-size="9">it-terms-app.html — редактор кода</text>
+        <!-- JS code lines -->
+        <text x="12" y="42" fill="#64748b" font-family="monospace" font-size="9">1</text>
+        <text x="28" y="42" fill="#7c3aed" font-family="monospace" font-size="9">const</text>
+        <text x="64" y="42" fill="#e2e8f0" font-family="monospace" font-size="9">TERMS = [</text>
+        <text x="12" y="56" fill="#64748b" font-family="monospace" font-size="9">2</text>
+        <text x="28" y="56" fill="#374151" font-family="monospace" font-size="9">  {</text>
+        <text x="12" y="70" fill="#64748b" font-family="monospace" font-size="9">3</text>
+        <text x="28" y="70" fill="#10b981" font-family="monospace" font-size="9">    en:</text>
+        <text x="60" y="70" fill="#f59e0b" font-family="monospace" font-size="9">"Internet"</text>
+        <text x="117" y="70" fill="#e2e8f0" font-family="monospace" font-size="9">, ru:</text>
+        <text x="144" y="70" fill="#f59e0b" font-family="monospace" font-size="9">"Интернет"</text>
+        <text x="12" y="84" fill="#64748b" font-family="monospace" font-size="9">4</text>
+        <text x="28" y="84" fill="#10b981" font-family="monospace" font-size="9">    emoji:</text>
+        <text x="74" y="84" fill="#f59e0b" font-family="monospace" font-size="9">"🌐"</text>
+        <text x="96" y="84" fill="#e2e8f0" font-family="monospace" font-size="9">, cat:</text>
+        <text x="124" y="84" fill="#f59e0b" font-family="monospace" font-size="9">"network"</text>
+        <text x="12" y="98" fill="#64748b" font-family="monospace" font-size="9">5</text>
+        <text x="28" y="98" fill="#10b981" font-family="monospace" font-size="9">    def:</text>
+        <text x="60" y="98" fill="#f59e0b" font-family="monospace" font-size="9">"Глобальная сеть..."</text>
+        <text x="12" y="112" fill="#64748b" font-family="monospace" font-size="9">6</text>
+        <text x="28" y="112" fill="#374151" font-family="monospace" font-size="9">  },</text>
+        <text x="12" y="126" fill="#64748b" font-family="monospace" font-size="9">7</text>
+        <text x="28" y="126" fill="#64748b" font-family="monospace" font-size="9">  // ... ещё 199 терминов</text>
+        <!-- Counter badge -->
+        <rect x="260" y="38" width="88" height="28" rx="6" fill="#00d4ff" fill-opacity="0.15" stroke="#00d4ff" stroke-width="1"/>
+        <text x="304" y="48" fill="#00d4ff" font-family="monospace" font-size="8" text-anchor="middle">200 терминов</text>
+        <text x="304" y="60" fill="#00d4ff" font-family="monospace" font-size="8" text-anchor="middle">6 категорий</text>
+      </svg>
+      <div style="font-size:0.72rem;color:var(--text-muted);margin-top:8px;line-height:1.5;">Каждый термин — объект с 5 полями: английское слово, русский перевод, эмодзи, категория и определение. Все 200 объектов хранятся прямо в коде приложения.</div>
+    </div>
+
+    <!-- Screenshot 2: CSS design -->
+    <div style="background:var(--surface);border:1px solid var(--border);border-radius:var(--card-radius);padding:14px;margin-bottom:12px;">
+      <div style="font-size:0.8rem;font-weight:700;color:#a78bfa;margin-bottom:10px;text-transform:uppercase;letter-spacing:1px;">Шаг 2 — Оформление интерфейса (CSS)</div>
+      <svg viewBox="0 0 360 140" xmlns="http://www.w3.org/2000/svg" style="width:100%;border-radius:8px;">
+        <rect width="360" height="140" fill="#111827"/>
+        <rect x="0" y="0" width="360" height="24" fill="#1a2235"/>
+        <circle cx="14" cy="12" r="4" fill="#ef4444"/>
+        <circle cx="28" cy="12" r="4" fill="#f59e0b"/>
+        <circle cx="42" cy="12" r="4" fill="#10b981"/>
+        <text x="90" y="16" fill="#64748b" font-family="monospace" font-size="9">Стили — цвета и шрифты</text>
+        <!-- CSS variables -->
+        <text x="12" y="42" fill="#64748b" font-family="monospace" font-size="9">1</text>
+        <text x="28" y="42" fill="#e2e8f0" font-family="monospace" font-size="9">:root {</text>
+        <text x="12" y="56" fill="#64748b" font-family="monospace" font-size="9">2</text>
+        <text x="28" y="56" fill="#10b981" font-family="monospace" font-size="9">  --bg:</text>
+        <rect x="80" y="48" width="14" height="11" rx="2" fill="#0a0e1a" stroke="#374151" stroke-width="1"/>
+        <text x="98" y="57" fill="#f59e0b" font-family="monospace" font-size="9">#0a0e1a;</text>
+        <text x="12" y="70" fill="#64748b" font-family="monospace" font-size="9">3</text>
+        <text x="28" y="70" fill="#10b981" font-family="monospace" font-size="9">  --accent:</text>
+        <rect x="92" y="62" width="14" height="11" rx="2" fill="#00d4ff"/>
+        <text x="110" y="71" fill="#f59e0b" font-family="monospace" font-size="9">#00d4ff;</text>
+        <text x="12" y="84" fill="#64748b" font-family="monospace" font-size="9">4</text>
+        <text x="28" y="84" fill="#10b981" font-family="monospace" font-size="9">  --accent2:</text>
+        <rect x="98" y="76" width="14" height="11" rx="2" fill="#7c3aed"/>
+        <text x="116" y="85" fill="#f59e0b" font-family="monospace" font-size="9">#7c3aed;</text>
+        <text x="12" y="98" fill="#64748b" font-family="monospace" font-size="9">5</text>
+        <text x="28" y="98" fill="#10b981" font-family="monospace" font-size="9">  --accent3:</text>
+        <rect x="98" y="90" width="14" height="11" rx="2" fill="#10b981"/>
+        <text x="116" y="99" fill="#f59e0b" font-family="monospace" font-size="9">#10b981;</text>
+        <text x="12" y="112" fill="#64748b" font-family="monospace" font-size="9">6</text>
+        <text x="28" y="112" fill="#e2e8f0" font-family="monospace" font-size="9">  font-family: </text>
+        <text x="112" y="112" fill="#f59e0b" font-family="monospace" font-size="9">'Onest', sans-serif;</text>
+        <text x="12" y="126" fill="#64748b" font-family="monospace" font-size="9">7</text>
+        <text x="28" y="126" fill="#e2e8f0" font-family="monospace" font-size="9">}</text>
+        <!-- Color palette -->
+        <rect x="280" y="36" width="16" height="16" rx="3" fill="#0a0e1a" stroke="#374151" stroke-width="1"/>
+        <rect x="300" y="36" width="16" height="16" rx="3" fill="#00d4ff"/>
+        <rect x="320" y="36" width="16" height="16" rx="3" fill="#7c3aed"/>
+        <rect x="340" y="36" width="16" height="16" rx="3" fill="#10b981"/>
+        <text x="296" y="70" fill="#64748b" font-family="monospace" font-size="7" text-anchor="middle">Тёмный</text>
+        <text x="296" y="80" fill="#64748b" font-family="monospace" font-size="7" text-anchor="middle">фон</text>
+      </svg>
+      <div style="font-size:0.72rem;color:var(--text-muted);margin-top:8px;line-height:1.5;">CSS-переменные задают единую цветовую схему приложения. Тёмный фон и яркие акцентные цвета делают интерфейс современным и удобным.</div>
+    </div>
+
+    <!-- Screenshot 3: JS logic -->
+    <div style="background:var(--surface);border:1px solid var(--border);border-radius:var(--card-radius);padding:14px;margin-bottom:12px;">
+      <div style="font-size:0.8rem;font-weight:700;color:var(--accent3);margin-bottom:10px;text-transform:uppercase;letter-spacing:1px;">Шаг 3 — Логика: localStorage и алгоритм</div>
+      <svg viewBox="0 0 360 155" xmlns="http://www.w3.org/2000/svg" style="width:100%;border-radius:8px;">
+        <rect width="360" height="155" fill="#111827"/>
+        <rect x="0" y="0" width="360" height="24" fill="#1a2235"/>
+        <circle cx="14" cy="12" r="4" fill="#ef4444"/>
+        <circle cx="28" cy="12" r="4" fill="#f59e0b"/>
+        <circle cx="42" cy="12" r="4" fill="#10b981"/>
+        <text x="90" y="16" fill="#64748b" font-family="monospace" font-size="9">Сохранение прогресса пользователя</text>
+        <!-- localStorage code -->
+        <text x="12" y="42" fill="#64748b" font-family="monospace" font-size="9">1</text>
+        <text x="28" y="42" fill="#64748b" font-family="monospace" font-size="9">// Сохраняем данные в браузере</text>
+        <text x="12" y="56" fill="#64748b" font-family="monospace" font-size="9">2</text>
+        <text x="28" y="56" fill="#7c3aed" font-family="monospace" font-size="9">function</text>
+        <text x="76" y="56" fill="#00d4ff" font-family="monospace" font-size="9">saveUser</text>
+        <text x="120" y="56" fill="#e2e8f0" font-family="monospace" font-size="9">() {</text>
+        <text x="12" y="70" fill="#64748b" font-family="monospace" font-size="9">3</text>
+        <text x="28" y="70" fill="#e2e8f0" font-family="monospace" font-size="9">  localStorage.</text>
+        <text x="104" y="70" fill="#10b981" font-family="monospace" font-size="9">setItem</text>
+        <text x="143" y="70" fill="#e2e8f0" font-family="monospace" font-size="9">(</text>
+        <text x="148" y="70" fill="#f59e0b" font-family="monospace" font-size="9">'it_user'</text>
+        <text x="195" y="70" fill="#e2e8f0" font-family="monospace" font-size="9">,</text>
+        <text x="12" y="84" fill="#64748b" font-family="monospace" font-size="9">4</text>
+        <text x="28" y="84" fill="#e2e8f0" font-family="monospace" font-size="9">    JSON.</text>
+        <text x="64" y="84" fill="#10b981" font-family="monospace" font-size="9">stringify</text>
+        <text x="108" y="84" fill="#e2e8f0" font-family="monospace" font-size="9">(userData));</text>
+        <text x="12" y="98" fill="#64748b" font-family="monospace" font-size="9">5</text>
+        <text x="28" y="98" fill="#e2e8f0" font-family="monospace" font-size="9">}</text>
+        <!-- Arrow showing data flow -->
+        <text x="12" y="116" fill="#64748b" font-family="monospace" font-size="9">6</text>
+        <text x="28" y="116" fill="#64748b" font-family="monospace" font-size="9">// Алгоритм Фишера-Йейтса (перемешивание)</text>
+        <text x="12" y="130" fill="#64748b" font-family="monospace" font-size="9">7</text>
+        <text x="28" y="130" fill="#7c3aed" font-family="monospace" font-size="9">for</text>
+        <text x="46" y="130" fill="#e2e8f0" font-family="monospace" font-size="9">(let i = a.length-1; i &gt; 0; i--) {</text>
+        <text x="12" y="144" fill="#64748b" font-family="monospace" font-size="9">8</text>
+        <text x="28" y="144" fill="#e2e8f0" font-family="monospace" font-size="9">  [a[i], a[j]] = [a[j], a[i]]; </text>
+        <text x="216" y="144" fill="#64748b" font-family="monospace" font-size="9">// swap</text>
+      </svg>
+      <div style="font-size:0.72rem;color:var(--text-muted);margin-top:8px;line-height:1.5;">Прогресс пользователя сохраняется в localStorage браузера. Алгоритм Фишера–Йейтса случайно перемешивает карточки перед каждой сессией.</div>
+    </div>
+
+    <!-- Screenshot 4: Testing -->
+    <div style="background:var(--surface);border:1px solid var(--border);border-radius:var(--card-radius);padding:14px;margin-bottom:12px;">
+      <div style="font-size:0.8rem;font-weight:700;color:var(--accent4);margin-bottom:10px;text-transform:uppercase;letter-spacing:1px;">Шаг 4 — Тестирование в браузере</div>
+      <svg viewBox="0 0 360 150" xmlns="http://www.w3.org/2000/svg" style="width:100%;border-radius:8px;">
+        <rect width="360" height="150" fill="#111827"/>
+        <!-- Browser chrome -->
+        <rect x="0" y="0" width="360" height="32" fill="#1a2235"/>
+        <circle cx="14" cy="16" r="4" fill="#ef4444"/>
+        <circle cx="28" cy="16" r="4" fill="#f59e0b"/>
+        <circle cx="42" cy="16" r="4" fill="#10b981"/>
+        <!-- URL bar -->
+        <rect x="60" y="8" width="220" height="16" rx="8" fill="#212d42"/>
+        <text x="80" y="20" fill="#64748b" font-family="monospace" font-size="8">📄 file:///home/ivan/it-terms-app.html</text>
+        <!-- Reload icon -->
+        <text x="295" y="20" fill="#64748b" font-family="monospace" font-size="10">↺</text>
+        <!-- App preview inside browser -->
+        <rect x="10" y="38" width="340" height="104" rx="4" fill="#0a0e1a"/>
+        <!-- Simulated app header -->
+        <rect x="10" y="38" width="340" height="22" fill="#111827"/>
+        <text x="20" y="53" fill="#00d4ff" font-family="monospace" font-size="9" font-weight="bold">IT·TERMS</text>
+        <rect x="280" y="43" width="60" height="12" rx="6" fill="#1a2235"/>
+        <text x="310" y="52" fill="#f59e0b" font-family="monospace" font-size="7" text-anchor="middle">150 XP ⭐</text>
+        <!-- Nav tabs simulation -->
+        <rect x="15" y="64" width="330" height="28" rx="8" fill="#111827"/>
+        <rect x="19" y="67" width="60" height="22" rx="6" fill="#212d42"/>
+        <text x="49" y="82" fill="#00d4ff" font-family="monospace" font-size="7" text-anchor="middle">🏠 Главная</text>
+        <text x="112" y="82" fill="#64748b" font-family="monospace" font-size="7" text-anchor="middle">📖 Словарь</text>
+        <text x="175" y="82" fill="#64748b" font-family="monospace" font-size="7" text-anchor="middle">🃏 Карточки</text>
+        <text x="238" y="82" fill="#64748b" font-family="monospace" font-size="7" text-anchor="middle">⚡ Тест</text>
+        <text x="325" y="82" fill="#64748b" font-family="monospace" font-size="7" text-anchor="middle">📊</text>
+        <!-- Console at bottom -->
+        <rect x="10" y="100" width="340" height="42" fill="#0d1117"/>
+        <text x="20" y="112" fill="#10b981" font-family="monospace" font-size="7">✓ Приложение загружено успешно</text>
+        <text x="20" y="123" fill="#10b981" font-family="monospace" font-size="7">✓ 200 терминов загружены в память</text>
+        <text x="20" y="134" fill="#10b981" font-family="monospace" font-size="7">✓ localStorage доступен</text>
+        <text x="20" y="145" fill="#64748b" font-family="monospace" font-size="7">⏱ Время загрузки: 0.3 сек</text>
+      </svg>
+      <div style="font-size:0.72rem;color:var(--text-muted);margin-top:8px;line-height:1.5;">Финальное тестирование — открываем файл в браузере и проверяем все разделы: словарь, карточки, тест, прогресс. Время загрузки менее 1 секунды.</div>
+    </div>
+
+    <!-- Tech stack -->
+    <div style="background:var(--surface);border:1px solid var(--border);border-radius:var(--card-radius);padding:14px;margin-bottom:12px;">
+      <div style="font-size:0.85rem;font-weight:700;color:var(--text);margin-bottom:10px;">Стек технологий</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;">
+        <div style="text-align:center;padding:10px 6px;background:var(--surface2);border-radius:10px;border:1px solid rgba(245,158,11,0.3);">
+          <div style="font-size:1.4rem;">📄</div>
+          <div style="font-size:0.72rem;font-weight:700;color:var(--accent4);margin-top:4px;">HTML</div>
+          <div style="font-size:0.65rem;color:var(--text-muted);">Структура</div>
+        </div>
+        <div style="text-align:center;padding:10px 6px;background:var(--surface2);border-radius:10px;border:1px solid rgba(0,212,255,0.3);">
+          <div style="font-size:1.4rem;">🎨</div>
+          <div style="font-size:0.72rem;font-weight:700;color:var(--accent);margin-top:4px;">CSS</div>
+          <div style="font-size:0.65rem;color:var(--text-muted);">Дизайн</div>
+        </div>
+        <div style="text-align:center;padding:10px 6px;background:var(--surface2);border-radius:10px;border:1px solid rgba(124,58,237,0.3);">
+          <div style="font-size:1.4rem;">⚡</div>
+          <div style="font-size:0.72rem;font-weight:700;color:#a78bfa;margin-top:4px;">JavaScript</div>
+          <div style="font-size:0.65rem;color:var(--text-muted);">Логика</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Download again -->
+    <button onclick="downloadApp()" style="width:100%;padding:14px;background:linear-gradient(135deg,var(--accent),var(--accent2));border:none;border-radius:var(--card-radius);color:#fff;font-family:'Onest',sans-serif;font-size:0.9rem;font-weight:700;cursor:pointer;margin-bottom:8px;">
+      ⬇ Скачать приложение
+    </button>
+    <div style="text-align:center;font-size:0.72rem;color:var(--text-muted);line-height:1.6;">
+      Автор: Кузнецов Иван Дмитриевич · 9/1 класс<br>
+      БОУ г. Омска «Гимназия № 43» · 2026
+    </div>
+  </div>
+</div>
+
+<!-- BOTTOM NAV -->
+<div class="bottom-nav">
+  <button class="bn-tab active" id="bn-home" onclick="goToPage('home-page'); switchTab('home')">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+    Главная
+  </button>
+  <button class="bn-tab" id="bn-dict" onclick="goToPage('dict-page'); switchTab('dict'); renderDict()">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+    Словарь
+  </button>
+  <button class="bn-tab" id="bn-flashcard" onclick="goToPage('flashcard-page'); switchTab('flashcard')">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>
+    Карточки
+  </button>
+  <button class="bn-tab" id="bn-quiz" onclick="goToPage('quiz-page'); switchTab('quiz'); startQuiz()">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+    Тест
+  </button>
+  <button class="bn-tab" id="bn-stats" onclick="goToPage('stats-page'); switchTab('stats'); renderStats()">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+    Прогресс
+  </button>
+  <button class="bn-tab" id="bn-about" onclick="goToPage('about-page'); switchTab('about')">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+    О приложении
+  </button>
+</div>
+
+<!-- MODAL -->
+<div class="modal-overlay" id="term-modal" onclick="closeModal(event)">
+  <div class="modal-sheet">
+    <div class="modal-drag"></div>
+    <span class="modal-emoji" id="m-emoji">💻</span>
+    <div class="modal-en" id="m-en">Term</div>
+    <div class="modal-ru" id="m-ru">Перевод</div>
+    <button class="modal-play-btn" onclick="speakModal()">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>
+      Прослушать произношение
+    </button>
+    <div class="modal-section-label">Определение</div>
+    <div class="modal-def" id="m-def"></div>
+    <div class="modal-section-label">Пример использования</div>
+    <div class="modal-example" id="m-example"></div>
+    <button class="modal-close" onclick="document.getElementById('term-modal').classList.remove('show')">Закрыть</button>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<script>
+// ════════════════════════════════════════
+//  ДАННЫЕ — 200 IT-ТЕРМИНОВ
+// ════════════════════════════════════════
+const TERMS = [
+  // NETWORK (40)
+  {en:"Internet",ru:"Интернет",emoji:"🌐",cat:"network",def:"Глобальная сеть, соединяющая миллиарды устройств по всему миру.",ex:"Интернет позволяет людям по всему миру обмениваться информацией мгновенно."},
+  {en:"Wi-Fi",ru:"Вай-фай",emoji:"📶",cat:"network",def:"Беспроводная технология передачи данных по радиоволнам.",ex:"Подключись к Wi-Fi, чтобы выйти в Интернет без проводов."},
+  {en:"Router",ru:"Маршрутизатор",emoji:"📡",cat:"network",def:"Устройство, которое направляет данные между компьютерными сетями.",ex:"Роутер направляет данные от провайдера ко всем устройствам в доме."},
+  {en:"IP address",ru:"IP-адрес",emoji:"🔢",cat:"network",def:"Уникальный числовой идентификатор устройства в сети.",ex:"Каждое устройство в сети имеет свой уникальный IP-адрес."},
+  {en:"DNS",ru:"Служба имён",emoji:"🗂️",cat:"network",def:"Система, преобразующая доменные имена в IP-адреса.",ex:"DNS переводит адрес google.com в числовой IP-адрес для компьютера."},
+  {en:"Browser",ru:"Браузер",emoji:"🌍",cat:"network",def:"Программа для просмотра веб-страниц в Интернете.",ex:"Chrome и Firefox — самые популярные браузеры в мире."},
+  {en:"URL",ru:"Адрес сайта",emoji:"🔗",cat:"network",def:"Адрес ресурса в сети Интернет.",ex:"Введи адрес сайта в строку браузера, чтобы перейти на нужную страницу."},
+  {en:"HTTP",ru:"Протокол HTTP",emoji:"📨",cat:"network",def:"Протокол передачи гипертекста для загрузки веб-страниц.",ex:"HTTP — основа передачи данных в Интернете."},
+  {en:"HTTPS",ru:"Защищённый HTTP",emoji:"🔒",cat:"network",def:"Зашифрованная версия HTTP для безопасной передачи данных.",ex:"HTTPS шифрует данные между твоим браузером и сервером сайта."},
+  {en:"Bandwidth",ru:"Пропускная способность",emoji:"📊",cat:"network",def:"Максимальный объём данных, передаваемых за единицу времени.",ex:"Высокая пропускная способность позволяет смотреть видео без задержек."},
+  {en:"Ping",ru:"Пинг",emoji:"📍",cat:"network",def:"Задержка сигнала при обмене данными в сети.",ex:"Низкий пинг означает быстрое соединение — важно в онлайн-играх."},
+  {en:"LAN",ru:"Локальная сеть",emoji:"🏠",cat:"network",def:"Локальная сеть, объединяющая устройства в одном помещении.",ex:"Компьютеры в офисе соединены через локальную сеть."},
+  {en:"VPN",ru:"Виртуальная сеть",emoji:"🛡️",cat:"network",def:"Зашифрованный туннель для безопасного соединения через Интернет.",ex:"VPN скрывает твой настоящий IP-адрес при работе в Интернете."},
+  {en:"Firewall",ru:"Брандмауэр",emoji:"🧱",cat:"network",def:"Система защиты, фильтрующая сетевой трафик.",ex:"Брандмауэр блокирует несанкционированный доступ к сети."},
+  {en:"Server",ru:"Сервер",emoji:"🖥️",cat:"network",def:"Мощный компьютер, предоставляющий услуги другим устройствам.",ex:"Веб-сервер хранит файлы сайта и отдаёт их по запросу браузера."},
+  {en:"Client",ru:"Клиент",emoji:"💻",cat:"network",def:"Устройство или программа, запрашивающая ресурсы у сервера.",ex:"Твой браузер является клиентом, когда загружает веб-страницу."},
+  {en:"Protocol",ru:"Протокол",emoji:"📋",cat:"network",def:"Набор правил для передачи данных между устройствами.",ex:"TCP/IP — главный протокол, по которому работает Интернет."},
+  {en:"Domain",ru:"Домен",emoji:"🏷️",cat:"network",def:"Уникальное имя веб-сайта в сети Интернет.",ex:"Доменное имя google.com принадлежит компании Google."},
+  {en:"Host",ru:"Хост",emoji:"🏠",cat:"network",def:"Компьютер или устройство, подключённое к сети.",ex:"Каждый хост в Интернете имеет уникальный IP-адрес."},
+  {en:"Packet",ru:"Пакет данных",emoji:"📦",cat:"network",def:"Небольшая единица данных, передаваемая по сети.",ex:"Данные делятся на пакеты для более эффективной передачи по сети."},
+  {en:"Download",ru:"Скачать",emoji:"⬇️",cat:"network",def:"Получение данных из Интернета на своё устройство.",ex:"Скачай приложение с официального сайта разработчика."},
+  {en:"Upload",ru:"Загрузить",emoji:"⬆️",cat:"network",def:"Отправка данных с устройства в Интернет.",ex:"Загрузи фото, чтобы поделиться им в социальной сети."},
+  {en:"Latency",ru:"Задержка",emoji:"⏱️",cat:"network",def:"Время, необходимое для передачи данных между двумя точками.",ex:"Низкая задержка важна для комфортной игры в онлайн-режиме."},
+  {en:"Modem",ru:"Модем",emoji:"📟",cat:"network",def:"Устройство, преобразующее цифровые данные для передачи по каналам связи.",ex:"Модем соединяет твой дом с провайдером интернета."},
+  {en:"Ethernet",ru:"Эзернет",emoji:"🔌",cat:"network",def:"Стандарт проводной сетевой технологии для локальных сетей.",ex:"Кабель Ethernet обеспечивает стабильное проводное соединение."},
+  {en:"MAC address",ru:"MAC-адрес",emoji:"🏷️",cat:"network",def:"Уникальный физический идентификатор сетевого устройства.",ex:"MAC-адрес встроен в сетевую карту устройства на заводе."},
+  {en:"Port",ru:"Порт",emoji:"🚪",cat:"network",def:"Числовой идентификатор канала связи на устройстве.",ex:"Веб-серверы обычно используют порт 80 для протокола HTTP."},
+  {en:"Proxy",ru:"Прокси",emoji:"🔄",cat:"network",def:"Посредник между клиентом и сервером в сети.",ex:"Прокси-сервер может скрыть твоё реальное местоположение в сети."},
+  {en:"Cache",ru:"Кэш",emoji:"🗄️",cat:"network",def:"Временное хранилище данных для быстрого повторного доступа.",ex:"Кэш браузера ускоряет загрузку ранее посещённых сайтов."},
+  {en:"Cookie",ru:"Куки",emoji:"🍪",cat:"network",def:"Небольшие файлы данных, сохраняемые браузером на устройстве.",ex:"Куки запоминают твой логин и настройки на сайтах."},
+  {en:"CDN",ru:"Сеть доставки контента",emoji:"🌍",cat:"network",def:"Распределённая сеть серверов для быстрой доставки веб-контента.",ex:"Сеть CDN хранит файлы сайта ближе к пользователям по всему миру."},
+  {en:"API",ru:"Программный интерфейс",emoji:"🔌",cat:"network",def:"Интерфейс для взаимодействия между различными программами.",ex:"API погоды передаёт актуальные данные в приложения на смартфонах."},
+  {en:"Cloud",ru:"Облако",emoji:"☁️",cat:"network",def:"Удалённые серверы для хранения и обработки данных через Интернет.",ex:"Храни фотографии в облаке, чтобы получить к ним доступ с любого устройства."},
+  {en:"Streaming",ru:"Стриминг",emoji:"▶️",cat:"network",def:"Передача и воспроизведение данных в реальном времени без скачивания.",ex:"Netflix использует стриминг для мгновенной доставки видеоконтента."},
+  {en:"Bluetooth",ru:"Блютуз",emoji:"🔵",cat:"network",def:"Беспроводная технология для передачи данных на короткие расстояния.",ex:"Беспроводные наушники подключаются к смартфону через Bluetooth."},
+  {en:"4G/5G",ru:"4Г/5Г",emoji:"📱",cat:"network",def:"Стандарты мобильной связи четвёртого и пятого поколений.",ex:"Сети 5G работают намного быстрее предыдущих мобильных стандартов."},
+  {en:"Subnet",ru:"Подсеть",emoji:"🕸️",cat:"network",def:"Сегмент IP-сети, созданный путём разделения большой сети.",ex:"Компания разделила свою сеть на несколько подсетей."},
+  {en:"Gateway",ru:"Шлюз",emoji:"🚦",cat:"network",def:"Узел сети, соединяющий сети с разными протоколами.",ex:"Шлюз по умолчанию соединяет локальную сеть с Интернетом."},
+  {en:"Token",ru:"Токен",emoji:"🎟️",cat:"network",def:"Уникальная строка для аутентификации пользователя или устройства.",ex:"API использует токен, чтобы убедиться, что запрос исходит от тебя."},
+  {en:"SSH",ru:"Безопасная оболочка",emoji:"🔑",cat:"network",def:"Протокол для безопасного удалённого управления компьютерами.",ex:"Разработчики используют SSH для безопасного подключения к серверам."},
+
+  // DEVICES (40)
+  {en:"CPU",ru:"Процессор",emoji:"🧠",cat:"devices",def:"Центральный процессор — основной вычислительный чип компьютера.",ex:"Процессор обрабатывает все инструкции, которые выполняет компьютер."},
+  {en:"GPU",ru:"Видеокарта",emoji:"🎮",cat:"devices",def:"Графический процессор, обрабатывающий изображения и видео.",ex:"Мощная видеокарта необходима для игр и работы с трёхмерной графикой."},
+  {en:"RAM",ru:"Оперативная память",emoji:"💾",cat:"devices",def:"Быстрая временная память для работающих программ.",ex:"Больше оперативной памяти позволяет запускать несколько программ одновременно."},
+  {en:"SSD",ru:"Твердотельный диск",emoji:"💿",cat:"devices",def:"Твердотельный накопитель, хранящий данные на чипах памяти.",ex:"SSD делает запуск компьютера намного быстрее, чем обычный жёсткий диск."},
+  {en:"HDD",ru:"Жёсткий диск",emoji:"🖴",cat:"devices",def:"Механический накопитель данных с вращающимися дисками.",ex:"Жёсткие диски предлагают большой объём хранения по доступной цене."},
+  {en:"Motherboard",ru:"Материнская плата",emoji:"🔧",cat:"devices",def:"Главная плата компьютера, соединяющая все его компоненты.",ex:"На материнскую плату устанавливаются процессор и оперативная память."},
+  {en:"Monitor",ru:"Монитор",emoji:"🖥️",cat:"devices",def:"Устройство для отображения графической информации.",ex:"Монитор с высоким разрешением отображает чёткие и детальные изображения."},
+  {en:"Keyboard",ru:"Клавиатура",emoji:"⌨️",cat:"devices",def:"Устройство ввода для печати текста и команд.",ex:"Механические клавиатуры очень популярны среди программистов."},
+  {en:"Mouse",ru:"Мышь",emoji:"🖱️",cat:"devices",def:"Указательное устройство ввода для управления курсором.",ex:"Используй мышь, чтобы нажимать на элементы и перетаскивать их на экране."},
+  {en:"USB",ru:"Юэсби",emoji:"🔌",cat:"devices",def:"Универсальный интерфейс для подключения периферийных устройств.",ex:"Вставь флешку в USB-порт, чтобы перенести файлы между устройствами."},
+  {en:"Laptop",ru:"Ноутбук",emoji:"💻",cat:"devices",def:"Портативный персональный компьютер с встроенным экраном.",ex:"Ноутбук позволяет работать в любом месте без привязки к розетке."},
+  {en:"Tablet",ru:"Планшет",emoji:"📱",cat:"devices",def:"Портативное устройство с сенсорным экраном.",ex:"Многие ученики используют планшеты вместо бумажных учебников."},
+  {en:"Smartphone",ru:"Смартфон",emoji:"📱",cat:"devices",def:"Мобильный телефон с функциями компьютера.",ex:"Современные смартфоны могут запускать тысячи различных приложений."},
+  {en:"Charger",ru:"Зарядное устройство",emoji:"🔋",cat:"devices",def:"Устройство для восстановления заряда аккумулятора.",ex:"Не забудь зарядное устройство, когда едешь в поездку."},
+  {en:"Printer",ru:"Принтер",emoji:"🖨️",cat:"devices",def:"Устройство для печати документов и изображений.",ex:"Принтер перестал работать в самый важный момент — закончились чернила."},
+  {en:"Scanner",ru:"Сканер",emoji:"📄",cat:"devices",def:"Устройство для оцифровки бумажных документов.",ex:"Сканер создаёт цифровую копию бумажного документа."},
+  {en:"Webcam",ru:"Веб-камера",emoji:"📷",cat:"devices",def:"Камера, подключённая к компьютеру для видеосвязи.",ex:"Для видеозвонков тебе понадобится веб-камера."},
+  {en:"Microphone",ru:"Микрофон",emoji:"🎤",cat:"devices",def:"Устройство для записи звука и передачи голоса.",ex:"Микрофон преобразует звуковые волны в цифровой сигнал."},
+  {en:"Headphones",ru:"Наушники",emoji:"🎧",cat:"devices",def:"Аудиоустройство для прослушивания звука.",ex:"Наушники с шумоподавлением блокируют посторонние звуки."},
+  {en:"Speaker",ru:"Динамик",emoji:"🔊",cat:"devices",def:"Устройство для воспроизведения звука.",ex:"Bluetooth-колонки позволяют слушать музыку без проводов."},
+  {en:"Flash drive",ru:"Флешка",emoji:"💾",cat:"devices",def:"Портативное USB-устройство для хранения данных.",ex:"Сохрани проект на флешку как резервную копию."},
+  {en:"Hard drive",ru:"Жёсткий диск",emoji:"💽",cat:"devices",def:"Устройство для длительного хранения данных.",ex:"Регулярно делай резервные копии файлов на внешний жёсткий диск."},
+  {en:"Power supply",ru:"Блок питания",emoji:"⚡",cat:"devices",def:"Устройство, преобразующее электрическое питание для компьютера.",ex:"Неисправный блок питания может повредить другие компоненты компьютера."},
+  {en:"Cooling fan",ru:"Кулер",emoji:"🌀",cat:"devices",def:"Вентилятор для охлаждения компонентов компьютера.",ex:"Кулер не даёт процессору перегреться во время работы."},
+  {en:"Display",ru:"Дисплей",emoji:"📺",cat:"devices",def:"Экран устройства для отображения информации.",ex:"Новый телефон оснащён великолепным OLED-дисплеем."},
+  {en:"Battery",ru:"Аккумулятор",emoji:"🔋",cat:"devices",def:"Источник питания, хранящий электрическую энергию.",ex:"Аккумулятор ноутбука обеспечивает до 12 часов автономной работы."},
+  {en:"Card reader",ru:"Картридер",emoji:"📂",cat:"devices",def:"Устройство для чтения карт памяти.",ex:"Вставь карту памяти в картридер, чтобы перенести фотографии."},
+  {en:"Joystick",ru:"Джойстик",emoji:"🕹️",cat:"devices",def:"Устройство управления для компьютерных игр.",ex:"Джойстик обеспечивает точное управление в авиасимуляторах."},
+  {en:"Touchscreen",ru:"Сенсорный экран",emoji:"👆",cat:"devices",def:"Экран, реагирующий на прикосновения пальцев.",ex:"Смартфоны используют сенсорный экран для всех действий пользователя."},
+  {en:"HDMI",ru:"HDMI-кабель",emoji:"📺",cat:"devices",def:"Интерфейс для передачи видео и аудио высокой чёткости.",ex:"Подключи ноутбук к телевизору с помощью кабеля HDMI."},
+  {en:"Processor",ru:"Процессор",emoji:"⚙️",cat:"devices",def:"Микросхема, выполняющая вычисления и обработку данных.",ex:"Более быстрый процессор ускоряет выполнение всех задач на компьютере."},
+  {en:"Core",ru:"Ядро",emoji:"🔵",cat:"devices",def:"Независимый вычислительный блок внутри процессора.",ex:"Современные процессоры имеют несколько ядер для параллельной работы."},
+  {en:"Clock speed",ru:"Тактовая частота",emoji:"⏩",cat:"devices",def:"Количество операций, выполняемых процессором в секунду.",ex:"Высокая тактовая частота означает, что процессор выполняет больше операций в секунду."},
+  {en:"Port",ru:"Порт устройства",emoji:"🔌",cat:"devices",def:"Физическое гнездо для подключения внешних устройств.",ex:"Вставь кабель в USB-порт на боку ноутбука."},
+  {en:"BIOS",ru:"БИОС",emoji:"⚙️",cat:"devices",def:"Программа начальной загрузки компьютера, встроенная в чип.",ex:"Настройки BIOS позволяют изменить порядок загрузки системы."},
+  {en:"Chip",ru:"Чип",emoji:"🔬",cat:"devices",def:"Интегральная схема, содержащая электронные компоненты.",ex:"Современные смартфоны содержат десятки специализированных чипов."},
+  {en:"Resolution",ru:"Разрешение",emoji:"🔍",cat:"devices",def:"Количество пикселей на экране, определяющее чёткость изображения.",ex:"Разрешение 4K обеспечивает невероятно детальное изображение."},
+  {en:"Pixel",ru:"Пиксель",emoji:"⬛",cat:"devices",def:"Наименьший элемент цифрового изображения на экране.",ex:"Экран 1080p состоит из 1920 на 1080 пикселей."},
+  {en:"Docking station",ru:"Докстанция",emoji:"🔧",cat:"devices",def:"Устройство для подключения ноутбука к периферии.",ex:"Докстанция превращает ноутбук в полноценный настольный компьютер."},
+  {en:"Smart TV",ru:"Умный телевизор",emoji:"📺",cat:"devices",def:"Телевизор с доступом в Интернет и функциями смартфона.",ex:"Умные телевизоры позволяют смотреть Netflix и YouTube напрямую."},
+
+  // SECURITY (30)
+  {en:"Password",ru:"Пароль",emoji:"🔑",cat:"security",def:"Секретная строка символов для аутентификации пользователя.",ex:"Используй надёжный пароль с цифрами и специальными символами."},
+  {en:"Encryption",ru:"Шифрование",emoji:"🔐",cat:"security",def:"Процесс преобразования данных в нечитаемый формат.",ex:"Сквозное шифрование защищает твои сообщения от посторонних глаз."},
+  {en:"Antivirus",ru:"Антивирус",emoji:"🛡️",cat:"security",def:"Программа для обнаружения и удаления вредоносного ПО.",ex:"Установи антивирус, чтобы защитить компьютер от угроз."},
+  {en:"Malware",ru:"Вредоносное ПО",emoji:"☠️",cat:"security",def:"Программное обеспечение, созданное для повреждения систем.",ex:"Вредоносное ПО может похитить личные данные или повредить файлы."},
+  {en:"Phishing",ru:"Фишинг",emoji:"🎣",cat:"security",def:"Мошенничество с целью кражи личных данных через поддельные сайты.",ex:"Фишинговое письмо пытается обманом заставить тебя раскрыть пароль."},
+  {en:"Hacker",ru:"Хакер",emoji:"👨‍💻",cat:"security",def:"Человек, использующий программные методы для проникновения в системы.",ex:"Этичные хакеры ищут уязвимости, чтобы помочь компаниям защититься."},
+  {en:"Two-factor auth",ru:"Двухфакторная аутентификация",emoji:"📲",cat:"security",def:"Дополнительный уровень защиты с использованием двух методов проверки.",ex:"Включи двухфакторную аутентификацию для дополнительной защиты аккаунта."},
+  {en:"Backup",ru:"Резервная копия",emoji:"💾",cat:"security",def:"Копия данных, сохранённая для восстановления в случае потери.",ex:"Регулярно делай резервные копии, чтобы не потерять важные файлы."},
+  {en:"Virus",ru:"Вирус",emoji:"🦠",cat:"security",def:"Вредоносная программа, способная копировать себя и повреждать файлы.",ex:"Компьютерный вирус способен распространяться с одного устройства на другое."},
+  {en:"Spam",ru:"Спам",emoji:"📧",cat:"security",def:"Нежелательные массовые сообщения, часто содержащие рекламу или мошенничество.",ex:"Папка со спамом собирает нежелательные рекламные письма."},
+  {en:"Trojan",ru:"Троян",emoji:"🐎",cat:"security",def:"Вредоносная программа, маскирующаяся под полезное ПО.",ex:"Программа-троян выглядит полезной, но на самом деле вредит системе."},
+  {en:"Ransomware",ru:"Программа-вымогатель",emoji:"💰",cat:"security",def:"Вредоносное ПО, шифрующее файлы и требующее выкуп.",ex:"Программа-вымогатель заблокировала все файлы больницы и потребовала деньги."},
+  {en:"DDoS",ru:"ДДоС-атака",emoji:"💥",cat:"security",def:"Атака с перегрузкой сервера огромным потоком запросов.",ex:"ДДоС-атака на несколько часов вывела сайт из строя."},
+  {en:"SSL",ru:"Протокол SSL",emoji:"🔒",cat:"security",def:"Протокол шифрования для защиты данных в Интернете.",ex:"SSL-сертификаты обеспечивают безопасные соединения на веб-сайтах."},
+  {en:"Authentication",ru:"Аутентификация",emoji:"✅",cat:"security",def:"Процесс проверки подлинности пользователя или устройства.",ex:"Биометрическая аутентификация использует отпечаток пальца для входа."},
+  {en:"Authorization",ru:"Авторизация",emoji:"🎫",cat:"security",def:"Предоставление прав доступа аутентифицированному пользователю.",ex:"Авторизация определяет, какие действия может выполнять пользователь."},
+  {en:"Captcha",ru:"Капча",emoji:"🤖",cat:"security",def:"Тест для различения людей и автоматических программ.",ex:"Реши задачу с капчей, чтобы подтвердить, что ты человек, а не робот."},
+  {en:"Spyware",ru:"Шпионское ПО",emoji:"👁️",cat:"security",def:"Программа, тайно собирающая данные о пользователе.",ex:"Шпионское ПО тайно следит за твоими действиями в сети."},
+  {en:"Vulnerability",ru:"Уязвимость",emoji:"⚠️",cat:"security",def:"Слабое место в системе, которое может использовать злоумышленник.",ex:"Обновления программ исправляют уязвимости в системе безопасности."},
+  {en:"Patch",ru:"Патч",emoji:"🔧",cat:"security",def:"Небольшое обновление для исправления ошибок и уязвимостей.",ex:"Установи патч безопасности сразу после его выхода."},
+  {en:"Zero-day",ru:"Уязвимость нулевого дня",emoji:"0️⃣",cat:"security",def:"Уязвимость, о которой ещё не знает разработчик.",ex:"Уязвимость нулевого дня атакует программу до того, как вышло исправление."},
+  {en:"Biometrics",ru:"Биометрия",emoji:"👆",cat:"security",def:"Идентификация по уникальным физическим характеристикам человека.",ex:"Распознавание лица и отпечатков пальцев — распространённые методы биометрии."},
+  {en:"Sandbox",ru:"Песочница",emoji:"🏖️",cat:"security",def:"Изолированная среда для безопасного запуска программ.",ex:"Прежде чем запускать подозрительную программу, протестируй её в песочнице."},
+  {en:"Keylogger",ru:"Кейлоггер",emoji:"⌨️",cat:"security",def:"Программа, записывающая все нажатия клавиш пользователя.",ex:"Кейлоггер записывает каждое нажатие клавиш, включая твои пароли."},
+  {en:"Social engineering",ru:"Социальная инженерия",emoji:"🎭",cat:"security",def:"Манипуляция людьми с целью получения конфиденциальной информации.",ex:"Социальная инженерия манипулирует людьми, заставляя раскрывать пароли."},
+  {en:"Dark web",ru:"Тёмная сеть",emoji:"🕸️",cat:"security",def:"Скрытая часть Интернета, недоступная обычным браузерам.",ex:"Для доступа в тёмную сеть требуется специальное программное обеспечение."},
+  {en:"Botnet",ru:"Ботнет",emoji:"🤖",cat:"security",def:"Сеть заражённых компьютеров, управляемых удалённо злоумышленником.",ex:"Ботнет из тысяч компьютеров рассылал спам без ведома их владельцев."},
+  {en:"Intrusion",ru:"Вторжение",emoji:"🚨",cat:"security",def:"Несанкционированный доступ к компьютерной системе.",ex:"Система обнаружения вторжений оповестила службу безопасности об атаке."},
+  {en:"Cryptography",ru:"Криптография",emoji:"🔏",cat:"security",def:"Наука о методах защиты информации с помощью шифрования.",ex:"Криптография — основа защищённой передачи данных в Интернете."},
+  {en:"Firewall rules",ru:"Правила брандмауэра",emoji:"📝",cat:"security",def:"Набор инструкций, определяющих какой трафик блокировать.",ex:"Настрой правила брандмауэра, чтобы разрешить только доверенные подключения."},
+
+  // INTERFACE (30)
+  {en:"Desktop",ru:"Рабочий стол",emoji:"🖥️",cat:"interface",def:"Основной экран операционной системы с иконками программ.",ex:"Разложи файлы и папки на рабочем столе для удобного доступа."},
+  {en:"Icon",ru:"Иконка",emoji:"🔳",cat:"interface",def:"Небольшое графическое изображение, представляющее файл или программу.",ex:"Дважды щёлкни по иконке, чтобы открыть программу."},
+  {en:"Toolbar",ru:"Панель инструментов",emoji:"🔧",cat:"interface",def:"Строка с кнопками быстрого доступа к функциям программы.",ex:"Панель инструментов даёт быстрый доступ к функциям редактирования."},
+  {en:"Menu",ru:"Меню",emoji:"📋",cat:"interface",def:"Список команд или опций для взаимодействия с программой.",ex:"Открой меню «Файл», чтобы сохранить или распечатать документ."},
+  {en:"Button",ru:"Кнопка",emoji:"🔲",cat:"interface",def:"Элемент интерфейса для выполнения действия при нажатии.",ex:"Нажми кнопку «Отправить», чтобы заполненная форма была принята."},
+  {en:"Window",ru:"Окно",emoji:"🪟",cat:"interface",def:"Прямоугольная область на экране, отображающая содержимое программы.",ex:"Ты можешь открыть несколько окон и работать с ними одновременно."},
+  {en:"Tab",ru:"Вкладка",emoji:"📑",cat:"interface",def:"Вкладка в браузере или программе для переключения содержимого.",ex:"Открой новую вкладку в браузере, чтобы посетить другой сайт."},
+  {en:"Scroll",ru:"Прокрутка",emoji:"↕️",cat:"interface",def:"Перемещение содержимого экрана вверх, вниз или в стороны.",ex:"Прокрути страницу вниз, чтобы увидеть больше содержимого."},
+  {en:"Drag and drop",ru:"Перетащить",emoji:"✋",cat:"interface",def:"Перемещение элемента с помощью нажатия и перетаскивания.",ex:"Перетащи файлы в папку, чтобы переместить их."},
+  {en:"Cursor",ru:"Курсор",emoji:"🖱️",cat:"interface",def:"Указатель на экране, управляемый мышью или тачпадом.",ex:"Наведи курсор на кнопку и нажми на неё левой кнопкой мыши."},
+  {en:"Dialog box",ru:"Диалоговое окно",emoji:"💬",cat:"interface",def:"Небольшое окно, запрашивающее действие или подтверждение.",ex:"Появилось диалоговое окно с вопросом о сохранении изменений."},
+  {en:"Notification",ru:"Уведомление",emoji:"🔔",cat:"interface",def:"Сообщение приложения о событии или действии.",ex:"Тебе пришло уведомление о новом сообщении."},
+  {en:"Settings",ru:"Настройки",emoji:"⚙️",cat:"interface",def:"Раздел программы для изменения её параметров и конфигурации.",ex:"Открой настройки, чтобы отрегулировать яркость экрана."},
+  {en:"Theme",ru:"Тема оформления",emoji:"🎨",cat:"interface",def:"Набор цветов и стилей, определяющих внешний вид программы.",ex:"Переключись на тёмную тему, чтобы глаза меньше устали вечером."},
+  {en:"Font",ru:"Шрифт",emoji:"🔤",cat:"interface",def:"Набор символов определённого стиля и размера для отображения текста.",ex:"Выбери читаемый шрифт для лучшего восприятия документа."},
+  {en:"Resolution",ru:"Разрешение экрана",emoji:"📐",cat:"interface",def:"Число пикселей по горизонтали и вертикали экрана.",ex:"Установи разрешение 1920×1080 для наилучшего качества изображения."},
+  {en:"Screenshot",ru:"Скриншот",emoji:"📸",cat:"interface",def:"Снимок текущего содержимого экрана.",ex:"Сделай скриншот, чтобы поделиться тем, что видишь на экране."},
+  {en:"Clipboard",ru:"Буфер обмена",emoji:"📋",cat:"interface",def:"Временное хранилище для скопированного текста или объектов.",ex:"Вставь текст из буфера обмена в документ с помощью Ctrl+V."},
+  {en:"Shortcut",ru:"Горячая клавиша",emoji:"⌨️",cat:"interface",def:"Комбинация клавиш для быстрого выполнения команды.",ex:"Используй сочетание Ctrl+C для копирования выделенного текста."},
+  {en:"Dropdown",ru:"Выпадающее меню",emoji:"🔽",cat:"interface",def:"Список вариантов, раскрывающийся при нажатии.",ex:"Выбери свою страну из выпадающего меню."},
+  {en:"Checkbox",ru:"Флажок",emoji:"☑️",cat:"interface",def:"Элемент для выбора или отмены параметра.",ex:"Поставь флажок, чтобы согласиться с условиями использования."},
+  {en:"Slider",ru:"Ползунок",emoji:"🎚️",cat:"interface",def:"Элемент для изменения значения путём перетаскивания.",ex:"Потяни ползунок, чтобы изменить уровень громкости."},
+  {en:"Toggle",ru:"Переключатель",emoji:"🔄",cat:"interface",def:"Элемент для переключения между двумя состояниями.",ex:"Нажми переключатель, чтобы включить тёмный режим."},
+  {en:"Sidebar",ru:"Боковая панель",emoji:"◀️",cat:"interface",def:"Вертикальная панель навигации сбоку от основного контента.",ex:"На боковой панели отображаются твои закладки и история браузера."},
+  {en:"Footer",ru:"Подвал сайта",emoji:"🔽",cat:"interface",def:"Нижняя часть веб-страницы с дополнительной информацией.",ex:"В нижней части сайта находятся контактные данные и ссылки."},
+  {en:"Header",ru:"Шапка сайта",emoji:"🔼",cat:"interface",def:"Верхняя часть веб-страницы с логотипом и навигацией.",ex:"В шапке сайта располагается логотип и основное меню навигации."},
+  {en:"Modal",ru:"Модальное окно",emoji:"⬛",cat:"interface",def:"Всплывающее окно, требующее взаимодействия перед продолжением.",ex:"Модальное окно потребовало подтверждения перед удалением файла."},
+  {en:"Progress bar",ru:"Полоса прогресса",emoji:"📊",cat:"interface",def:"Визуальный индикатор, показывающий ход выполнения задачи.",ex:"Полоса прогресса показывает, сколько файла уже скачано."},
+  {en:"Tooltip",ru:"Всплывающая подсказка",emoji:"💡",cat:"interface",def:"Небольшой текст, появляющийся при наведении на элемент.",ex:"Наведи курсор на кнопку, чтобы увидеть всплывающую подсказку."},
+  {en:"Dark mode",ru:"Тёмный режим",emoji:"🌙",cat:"interface",def:"Тёмное оформление интерфейса для комфортной работы в темноте.",ex:"Включи тёмный режим, чтобы работать за компьютером ночью было комфортнее."},
+
+  // SOFTWARE (30)
+  {en:"Software",ru:"Программное обеспечение",emoji:"💾",cat:"software",def:"Набор программ и данных для работы на компьютере.",ex:"Установи последнюю версию программы, чтобы получить новые функции."},
+  {en:"App",ru:"Приложение",emoji:"📱",cat:"software",def:"Программа для выполнения конкретных задач на устройстве.",ex:"Скачай приложение из магазина, чтобы начать работу."},
+  {en:"Operating system",ru:"Операционная система",emoji:"🖥️",cat:"software",def:"Базовое программное обеспечение, управляющее аппаратным обеспечением компьютера.",ex:"Windows, macOS и Linux — самые популярные операционные системы."},
+  {en:"Update",ru:"Обновление",emoji:"🔄",cat:"software",def:"Новая версия программы с исправлениями и улучшениями.",ex:"Установи обновление, чтобы получить последние исправления безопасности."},
+  {en:"Install",ru:"Установить",emoji:"⬇️",cat:"software",def:"Разместить программу на устройстве для её использования.",ex:"Запусти установочный файл, чтобы добавить программу на компьютер."},
+  {en:"Uninstall",ru:"Удалить",emoji:"🗑️",cat:"software",def:"Полностью удалить программу с устройства.",ex:"Удали программы, которые больше не используешь, чтобы освободить место."},
+  {en:"License",ru:"Лицензия",emoji:"📄",cat:"software",def:"Правовое соглашение об условиях использования программы.",ex:"Для работы с профессиональным ПО необходима действующая лицензия."},
+  {en:"Open source",ru:"Открытый код",emoji:"🔓",cat:"software",def:"Программное обеспечение с открытым исходным кодом.",ex:"Linux — операционная система с открытым исходным кодом."},
+  {en:"Bug",ru:"Ошибка",emoji:"🐛",cat:"software",def:"Ошибка в коде программы, вызывающая неправильную работу.",ex:"Разработчики исправили ошибку, из-за которой приложение зависало."},
+  {en:"Debug",ru:"Отладка",emoji:"🔍",cat:"software",def:"Процесс поиска и исправления ошибок в программе.",ex:"Запусти отладку кода, чтобы найти и исправить проблему."},
+  {en:"Version",ru:"Версия",emoji:"🔢",cat:"software",def:"Конкретный выпуск программы с определёнными функциями.",ex:"Всегда используй последнюю версию программы для лучшего опыта."},
+  {en:"Release",ru:"Релиз",emoji:"🚀",cat:"software",def:"Официальный выпуск новой версии программного продукта.",ex:"Новый релиз включает множество долгожданных функций."},
+  {en:"Beta",ru:"Бета-версия",emoji:"β",cat:"software",def:"Предварительная версия программы для тестирования.",ex:"Вступи в бета-программу, чтобы первым попробовать новые функции."},
+  {en:"Plugin",ru:"Плагин",emoji:"🔌",cat:"software",def:"Дополнение, расширяющее функциональность программы.",ex:"Установи плагин, чтобы добавить новые возможности в браузер."},
+  {en:"Script",ru:"Скрипт",emoji:"📜",cat:"software",def:"Короткая программа для автоматизации задач.",ex:"Скрипт позволяет автоматизировать повторяющиеся операции с файлами."},
+  {en:"Code",ru:"Код",emoji:"</> ",cat:"software",def:"Инструкции, написанные на языке программирования.",ex:"Пиши чистый и понятный код, чтобы другие могли в нём разобраться."},
+  {en:"Algorithm",ru:"Алгоритм",emoji:"📐",cat:"software",def:"Пошаговый набор инструкций для решения задачи.",ex:"Алгоритм сортировки упорядочивает данные в определённом порядке."},
+  {en:"Function",ru:"Функция",emoji:"ƒ",cat:"software",def:"Блок кода, выполняющий определённую задачу при вызове.",ex:"Функцию можно использовать в разных частях программы многократно."},
+  {en:"Variable",ru:"Переменная",emoji:"x",cat:"software",def:"Именованное хранилище для данных в программе.",ex:"Переменная хранит значение, которое может изменяться в ходе выполнения."},
+  {en:"Loop",ru:"Цикл",emoji:"🔁",cat:"software",def:"Конструкция для многократного выполнения блока кода.",ex:"Цикл повторяет действие до тех пор, пока не выполнится условие."},
+  {en:"Compiler",ru:"Компилятор",emoji:"⚙️",cat:"software",def:"Программа, переводящая исходный код в машинный.",ex:"Компилятор переводит исходный код в исполняемую программу."},
+  {en:"IDE",ru:"Среда разработки",emoji:"💻",cat:"software",def:"Комплексная программа для написания и отладки кода.",ex:"VS Code — популярная среда разработки для множества языков программирования."},
+  {en:"Library",ru:"Библиотека",emoji:"📚",cat:"software",def:"Набор готовых функций и кода для разработки программ.",ex:"Подключи библиотеку, чтобы использовать готовые функции в своём коде."},
+  {en:"Framework",ru:"Фреймворк",emoji:"🏗️",cat:"software",def:"Готовая структура и инструменты для создания приложений.",ex:"React — популярный фреймворк для создания интерфейсов веб-приложений."},
+  {en:"Git",ru:"Гит",emoji:"🌿",cat:"software",def:"Система контроля версий для отслеживания изменений в коде.",ex:"Используй Git для отслеживания изменений и совместной работы над кодом."},
+  {en:"Repository",ru:"Репозиторий",emoji:"🗃️",cat:"software",def:"Хранилище кода и его истории изменений.",ex:"Загрузи код в репозиторий, чтобы поделиться им с другими разработчиками."},
+  {en:"Runtime",ru:"Среда выполнения",emoji:"▶️",cat:"software",def:"Среда, в которой выполняется программный код.",ex:"Node.js — среда выполнения JavaScript на стороне сервера."},
+  {en:"Interface",ru:"Интерфейс",emoji:"🖥️",cat:"software",def:"Точка взаимодействия пользователя с программой или системой.",ex:"Понятный интерфейс делает приложение простым в использовании."},
+  {en:"Syntax",ru:"Синтаксис",emoji:"📝",cat:"software",def:"Правила написания кода на конкретном языке программирования.",ex:"Синтаксическая ошибка возникает, когда нарушаются правила написания кода."},
+  {en:"Deploy",ru:"Развернуть",emoji:"🚀",cat:"software",def:"Процесс публикации программы для использования пользователями.",ex:"Опубликуй приложение на сервере, чтобы пользователи могли им воспользоваться."},
+
+  // DATA (30)
+  {en:"Database",ru:"База данных",emoji:"🗄️",cat:"data",def:"Организованное хранилище структурированных данных.",ex:"Приложение хранит профили пользователей в базе данных."},
+  {en:"File",ru:"Файл",emoji:"📄",cat:"data",def:"Именованный набор данных, хранящийся на устройстве.",ex:"Сохрани файл перед закрытием программы, чтобы не потерять данные."},
+  {en:"Folder",ru:"Папка",emoji:"📁",cat:"data",def:"Контейнер для организации файлов на компьютере.",ex:"Создай новую папку, чтобы организовать файлы проекта."},
+  {en:"Format",ru:"Формат",emoji:"📋",cat:"data",def:"Структура данных, определяющая способ их хранения.",ex:"Сохрани изображение в формате PNG для лучшего качества."},
+  {en:"Compression",ru:"Сжатие",emoji:"📦",cat:"data",def:"Уменьшение размера файлов без потери данных.",ex:"Используй ZIP-сжатие, чтобы уменьшить размер файлов для отправки."},
+  {en:"Metadata",ru:"Метаданные",emoji:"🏷️",cat:"data",def:"Данные, описывающие другие данные (автор, дата, размер).",ex:"Метаданные фотографии хранят дату, время и настройки камеры."},
+  {en:"Encryption key",ru:"Ключ шифрования",emoji:"🗝️",cat:"data",def:"Секретный код для шифрования и расшифровки данных.",ex:"Береги ключ шифрования — без него не получить доступ к данным."},
+  {en:"Binary",ru:"Двоичный код",emoji:"01",cat:"data",def:"Система счисления, использующая только цифры 0 и 1.",ex:"Все данные в компьютере хранятся в двоичном формате — из нулей и единиц."},
+  {en:"Bit",ru:"Бит",emoji:"1️⃣",cat:"data",def:"Наименьшая единица данных в компьютере: 0 или 1.",ex:"Бит — наименьшая единица цифровой информации: ноль или единица."},
+  {en:"Byte",ru:"Байт",emoji:"💾",cat:"data",def:"Единица данных, состоящая из 8 битов.",ex:"Один байт может хранить один символ, например букву «А»."},
+  {en:"Gigabyte",ru:"Гигабайт",emoji:"📦",cat:"data",def:"Единица данных, равная одному миллиарду байт.",ex:"Типичный видеофайл весит около 2 гигабайт."},
+  {en:"Terabyte",ru:"Терабайт",emoji:"🏋️",cat:"data",def:"Единица данных, равная 1024 гигабайтам.",ex:"Современные жёсткие диски хранят несколько терабайт данных."},
+  {en:"JSON",ru:"Формат JSON",emoji:"{ }",cat:"data",def:"Текстовый формат для хранения и передачи структурированных данных.",ex:"Веб-API часто передают данные в формате JSON."},
+  {en:"CSV",ru:"Формат CSV",emoji:"📊",cat:"data",def:"Текстовый формат хранения таблиц с разделёнными запятыми данными.",ex:"Экспортируй таблицу в формат CSV для удобной передачи данных."},
+  {en:"PDF",ru:"Формат PDF",emoji:"📕",cat:"data",def:"Формат документов с фиксированным отображением на всех устройствах.",ex:"Сохрани отчёт в формате PDF, чтобы сохранить его оформление на любом устройстве."},
+  {en:"SQL",ru:"Язык SQL",emoji:"🗃️",cat:"data",def:"Язык запросов для работы с реляционными базами данных.",ex:"С помощью SQL можно находить и извлекать данные из базы данных."},
+  {en:"Query",ru:"Запрос",emoji:"🔍",cat:"data",def:"Запрос к базе данных для получения или изменения данных.",ex:"Выполни запрос, чтобы найти всех пользователей, зарегистрированных в этом месяце."},
+  {en:"Table",ru:"Таблица",emoji:"📊",cat:"data",def:"Структурированный набор данных, организованных в строки и столбцы.",ex:"В таблице базы данных хранится информация о клиентах."},
+  {en:"Row",ru:"Строка",emoji:"↔️",cat:"data",def:"Горизонтальный набор связанных данных в таблице.",ex:"Каждая строка таблицы соответствует одной записи о пользователе."},
+  {en:"Column",ru:"Столбец",emoji:"↕️",cat:"data",def:"Вертикальный набор значений одного типа в таблице.",ex:"Столбец «email» хранит адреса электронной почты всех пользователей."},
+  {en:"Index",ru:"Индекс",emoji:"📇",cat:"data",def:"Структура данных для ускорения поиска в базе данных.",ex:"Добавление индекса ускоряет поиск в базе данных."},
+  {en:"Backup",ru:"Резервное копирование",emoji:"🔄",cat:"data",def:"Создание копии данных для восстановления при сбое.",ex:"Система автоматически создаёт резервную копию каждую ночь."},
+  {en:"Archive",ru:"Архив",emoji:"📦",cat:"data",def:"Сжатый файл, содержащий один или несколько файлов.",ex:"Скачай архив и распакуй находящиеся внутри файлы."},
+  {en:"Log",ru:"Журнал",emoji:"📒",cat:"data",def:"Файл с записями событий и действий системы.",ex:"Проверь журнал ошибок, чтобы узнать причину сбоя программы."},
+  {en:"Hash",ru:"Хэш",emoji:"#️⃣",cat:"data",def:"Уникальная строка фиксированной длины, созданная из данных.",ex:"Пароли хранятся в виде хэшей — это защищает их от кражи."},
+  {en:"Array",ru:"Массив",emoji:"[]",cat:"data",def:"Упорядоченная структура данных из элементов одного типа.",ex:"Массив хранит список чисел в одной переменной."},
+  {en:"Object",ru:"Объект",emoji:"🧩",cat:"data",def:"Структура данных с набором свойств и методов.",ex:"Объект объединяет связанные данные и функции в одну структуру."},
+  {en:"String",ru:"Строка",emoji:"📝",cat:"data",def:"Последовательность символов, представляющая текст.",ex:"Переменная типа строка хранит фрагмент текста, например имя пользователя."},
+  {en:"Integer",ru:"Целое число",emoji:"🔢",cat:"data",def:"Числовой тип данных без дробной части.",ex:"Возраст обычно хранится как целочисленное значение."},
+  {en:"Boolean",ru:"Логический тип",emoji:"✅",cat:"data",def:"Тип данных с двумя значениями: истина или ложь.",ex:"Логическая переменная может принимать только два значения: истина или ложь."},
+];
+
+// ════════════════════════════════════════
+//  LOCAL STORAGE
+// ════════════════════════════════════════
+const LS = {
+  get: (k, d) => { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch { return d; } },
+  set: (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} }
+};
+
+let userData = LS.get('it_user', {
+  learnedIds: [],
+  xp: 0,
+  streak: 0,
+  lastDate: null,
+  quizzesCompleted: 0,
+  dailyCount: 0,
+  dailyDate: null,
+  recentIds: [],
+  achievements: []
+});
+
+function saveUser() { LS.set('it_user', userData); }
+
+// ════════════════════════════════════════
+//  STREAK & DAILY GOAL
+// ════════════════════════════════════════
+function checkStreak() {
+  const today = new Date().toDateString();
+  if (userData.lastDate !== today) {
+    const yesterday = new Date(Date.now() - 86400000).toDateString();
+    if (userData.lastDate === yesterday) userData.streak++;
+    else if (userData.lastDate !== today) userData.streak = userData.lastDate ? 0 : userData.streak;
+    userData.lastDate = today;
+    userData.dailyCount = 0;
+    userData.dailyDate = today;
+    saveUser();
+  }
+  updateStreakUI();
+  updateDailyGoal();
+}
+
+function updateStreakUI() {
+  document.getElementById('streak-val').textContent = userData.streak;
+  document.getElementById('xp-display').textContent = userData.xp + ' XP';
+  const dots = document.getElementById('streak-dots');
+  dots.innerHTML = '';
+  for (let i = 0; i < 7; i++) {
+    const d = document.createElement('div');
+    d.className = 'streak-dot' + (i < userData.streak % 7 ? ' done' : '');
+    dots.appendChild(d);
+  }
+}
+
+function updateDailyGoal() {
+  const today = new Date().toDateString();
+  if (userData.dailyDate !== today) userData.dailyCount = 0;
+  const pct = Math.min(100, (userData.dailyCount / 10) * 100);
+  const el = document.getElementById('goal-fill');
+  const txt = document.getElementById('goal-progress-text');
+  if (el) el.style.width = pct + '%';
+  if (txt) txt.textContent = Math.min(userData.dailyCount, 10) + ' / 10 слов';
+}
+
+function addXP(amount) {
+  userData.xp += amount;
+  updateStreakUI();
+  checkAchievements();
+}
+
+function markLearned(termId) {
+  if (!userData.learnedIds.includes(termId)) {
+    userData.learnedIds.push(termId);
+    userData.dailyCount++;
+    userData.lastDate = new Date().toDateString();
+    if (!userData.recentIds.includes(termId)) userData.recentIds.unshift(termId);
+    if (userData.recentIds.length > 10) userData.recentIds.pop();
+    addXP(10);
+    saveUser();
+    updateDailyGoal();
+    if (userData.streak === 0 && userData.lastDate) { userData.streak = 1; }
+    checkStreak();
+    checkAchievements();
+    showToast('✅ Слово выучено! +10 XP', 'green');
+    renderRecent();
+    return true;
+  }
+  return false;
+}
+
+// ════════════════════════════════════════
+//  ACHIEVEMENTS
+// ════════════════════════════════════════
+const ACHIEVEMENTS = [
+  { id: 'first', emoji: '🌱', name: 'Первый шаг', check: u => u.learnedIds.length >= 1 },
+  { id: 'ten', emoji: '🔟', name: '10 слов', check: u => u.learnedIds.length >= 10 },
+  { id: 'fifty', emoji: '🏅', name: '50 слов', check: u => u.learnedIds.length >= 50 },
+  { id: 'hundred', emoji: '💯', name: '100 слов', check: u => u.learnedIds.length >= 100 },
+  { id: 'all', emoji: '🏆', name: 'Все термины', check: u => u.learnedIds.length >= 200 },
+  { id: 'streak3', emoji: '🔥', name: '3 дня подряд', check: u => u.streak >= 3 },
+  { id: 'streak7', emoji: '⚡', name: 'Неделя', check: u => u.streak >= 7 },
+  { id: 'quiz5', emoji: '🧠', name: '5 тестов', check: u => u.quizzesCompleted >= 5 },
+  { id: 'xp100', emoji: '⭐', name: '100 XP', check: u => u.xp >= 100 },
+  { id: 'xp500', emoji: '🌟', name: '500 XP', check: u => u.xp >= 500 },
+  { id: 'xp1000', emoji: '💫', name: '1000 XP', check: u => u.xp >= 1000 },
+  { id: 'perfect', emoji: '💎', name: 'Идеальный тест', check: u => u._perfectQuiz },
+];
+
+function checkAchievements() {
+  ACHIEVEMENTS.forEach(a => {
+    if (!userData.achievements.includes(a.id) && a.check(userData)) {
+      userData.achievements.push(a.id);
+      saveUser();
+      setTimeout(() => showToast('🏆 Достижение: ' + a.name + '!', 'gold'), 500);
+    }
+  });
+}
+
+// ════════════════════════════════════════
+//  SPEECH SYNTHESIS
+// ════════════════════════════════════════
+function speak(text) {
+  if (!window.speechSynthesis) return;
+  window.speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(text);
+  u.lang = 'en-US'; u.rate = 0.9; u.pitch = 1;
+  window.speechSynthesis.speak(u);
+}
+
+let currentModalTerm = null;
+function speakModal() { if (currentModalTerm) speak(currentModalTerm.en); }
+
+// ════════════════════════════════════════
+//  NAVIGATION
+// ════════════════════════════════════════
+function goToPage(id) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+
+function switchTab(name) {
+  ['home','dict','flashcard','quiz','stats','about'].forEach(t => {
+    const btn = document.getElementById('bn-' + t);
+    if (btn) btn.classList.toggle('active', t === name);
+  });
+}
+
+// ════════════════════════════════════════
+//  DOWNLOAD
+// ════════════════════════════════════════
+function downloadApp() {
+  const html = document.documentElement.outerHTML;
+  const blob = new Blob(['<!DOCTYPE html>\n' + html], { type: 'text/html;charset=utf-8' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = 'it-terms-app.html';
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+  showToast('📥 Файл сохраняется...', 'blue');
+}
+
+// ════════════════════════════════════════
+//  DICTIONARY
+// ════════════════════════════════════════
+let dictFilter = 'all';
+const CATEGORIES = [
+  { id: 'all', label: 'Все' },
+  { id: 'network', label: '🌐 Сеть' },
+  { id: 'devices', label: '💻 Устройства' },
+  { id: 'security', label: '🛡️ Безопасность' },
+  { id: 'interface', label: '🖥️ Интерфейс' },
+  { id: 'software', label: '⚙️ Программы' },
+  { id: 'data', label: '📊 Данные' },
+];
+
+function initCatChips() {
+  const el = document.getElementById('cat-chips');
+  el.innerHTML = CATEGORIES.map(c =>
+    `<div class="chip${c.id===dictFilter?' active':''}" onclick="setCat('${c.id}')">${c.label}</div>`
+  ).join('');
+}
+
+function setCat(id) {
+  dictFilter = id;
+  initCatChips();
+  renderDict();
+}
+
+function renderDict() {
+  const q = (document.getElementById('search-input').value || '').toLowerCase();
+  const terms = TERMS.filter(t =>
+    (dictFilter === 'all' || t.cat === dictFilter) &&
+    (!q || t.en.toLowerCase().includes(q) || t.ru.toLowerCase().includes(q))
+  );
+  const learned = userData.learnedIds;
+  document.getElementById('dict-sub').textContent = terms.length + ' терминов';
+  document.getElementById('dict-list').innerHTML = terms.length
+    ? terms.map((t, i) => termCardHTML(t, TERMS.indexOf(t), learned.includes(TERMS.indexOf(t)))).join('')
+    : `<div class="empty-state"><div class="empty-emoji">🔍</div><div class="empty-text">Ничего не найдено</div></div>`;
+}
+
+function termCardHTML(t, idx, learned) {
+  return `<div class="term-card${learned?' learned':''}" onclick="openModal(${idx})">
+    <div class="card-top">
+      <div>
+        <div class="card-en">${t.en}</div>
+        <div class="card-ru">${t.ru}</div>
+        <span class="card-category cat-${t.cat}">${catLabel(t.cat)}</span>
+      </div>
+      <div class="card-emoji">${t.emoji}</div>
+    </div>
+    <div class="card-actions">
+      <button class="btn-sound" onclick="event.stopPropagation();speak('${t.en.replace(/'/g,'')}')" title="Слушать">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>
+      </button>
+      <button class="btn-learn${learned?' done':''}" onclick="event.stopPropagation();learnFromDict(${idx})">${learned?'✓ Выучено':'Выучить'}</button>
+    </div>
+  </div>`;
+}
+
+function catLabel(c) {
+  return { network:'Сеть', devices:'Устройства', security:'Безопасность', interface:'Интерфейс', software:'Программы', data:'Данные' }[c] || c;
+}
+
+function learnFromDict(idx) {
+  markLearned(idx);
+  renderDict();
+}
+
+// ════════════════════════════════════════
+//  MODAL
+// ════════════════════════════════════════
+function openModal(idx) {
+  const t = TERMS[idx];
+  currentModalTerm = t;
+  document.getElementById('m-emoji').textContent = t.emoji;
+  document.getElementById('m-en').textContent = t.en;
+  document.getElementById('m-ru').textContent = t.ru;
+  document.getElementById('m-def').textContent = t.def;
+  document.getElementById('m-example').textContent = t.ex;
+  document.getElementById('term-modal').classList.add('show');
+}
+
+function closeModal(e) {
+  if (e.target === document.getElementById('term-modal'))
+    document.getElementById('term-modal').classList.remove('show');
+}
+
+// ════════════════════════════════════════
+//  FLASHCARDS
+// ════════════════════════════════════════
+let fcQueue = [];
+let fcIdx = 0;
+let fcFlipped = false;
+let fcKnownCount = 0;
+let fcLearningCount = 0;
+
+function initFlashcards() {
+  fcQueue = shuffle([...TERMS.keys()]);
+  fcIdx = 0; fcFlipped = false; fcKnownCount = 0; fcLearningCount = 0;
+  showFCCard();
+}
+
+function showFCCard() {
+  if (fcIdx >= fcQueue.length) { initFlashcards(); return; }
+  const t = TERMS[fcQueue[fcIdx]];
+  fcFlipped = false;
+  document.getElementById('fc-inner').classList.remove('flipped');
+  document.getElementById('fc-emoji').textContent = t.emoji;
+  document.getElementById('fc-emoji-b').textContent = t.emoji;
+  document.getElementById('fc-en').textContent = t.en;
+  document.getElementById('fc-ru').textContent = t.ru;
+  document.getElementById('fc-example').textContent = t.ex;
+  const tag = document.getElementById('fc-cat-tag');
+  tag.textContent = catLabel(t.cat);
+  tag.className = 'fc-category-tag cat-' + t.cat;
+  const pct = (fcIdx / fcQueue.length) * 100;
+  document.getElementById('fc-progress').style.width = pct + '%';
+  document.getElementById('fc-count').textContent = (fcIdx + 1) + ' / ' + fcQueue.length;
+  document.getElementById('fc-known-count').textContent = fcKnownCount;
+  document.getElementById('fc-learning-count').textContent = fcLearningCount;
+}
+
+function flipCard() {
+  fcFlipped = !fcFlipped;
+  document.getElementById('fc-inner').classList.toggle('flipped', fcFlipped);
+}
+
+function speakCurrent(e) {
+  if (e) e.stopPropagation();
+  const t = TERMS[fcQueue[fcIdx]];
+  if (t) speak(t.en);
+}
+
+function fcKnow() {
+  const idx = fcQueue[fcIdx];
+  markLearned(idx);
+  fcKnownCount++;
+  addXP(5);
+  fcIdx++;
+  showFCCard();
+}
+
+function fcSkip() {
+  fcLearningCount++;
+  fcIdx++;
+  showFCCard();
+}
+
+// ════════════════════════════════════════
+//  QUIZ
+// ════════════════════════════════════════
+let quizType = 'en-ru';
+let quizCorrect = 0;
+let quizWrong = 0;
+let quizTotal = 10;
+let quizCurrent = 0;
+let quizTimerInterval = null;
+let quizTimeLeft = 10;
+let quizAnswered = false;
+
+function setQuizType(type, btn) {
+  quizType = type;
+  document.querySelectorAll('.quiz-type-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  startQuiz();
+}
+
+function startQuiz() {
+  quizCorrect = 0; quizWrong = 0; quizCurrent = 0; quizAnswered = false;
+  document.getElementById('q-correct').textContent = 0;
+  document.getElementById('q-wrong').textContent = 0;
+  document.getElementById('quiz-result').classList.remove('show');
+  document.getElementById('quiz-active').style.display = 'block';
+  document.getElementById('quiz-fb').classList.remove('show');
+  document.getElementById('btn-next-q').classList.remove('show');
+  nextQuestion();
+}
+
+function nextQuestion() {
+  if (quizCurrent >= quizTotal) { endQuiz(); return; }
+  quizAnswered = false;
+  document.getElementById('quiz-fb').classList.remove('show');
+  document.getElementById('btn-next-q').classList.remove('show');
+  clearInterval(quizTimerInterval);
+  quizTimeLeft = 10;
+  updateTimer();
+  quizTimerInterval = setInterval(() => {
+    quizTimeLeft--;
+    updateTimer();
+    if (quizTimeLeft <= 0) { clearInterval(quizTimerInterval); autoFail(); }
+  }, 1000);
+
+  const correctIdx = Math.floor(Math.random() * TERMS.length);
+  const correct = TERMS[correctIdx];
+  const wrongs = shuffle(TERMS.filter((_, i) => i !== correctIdx)).slice(0, 3);
+  const opts = shuffle([correct, ...wrongs]);
+
+  let qText, qSub, opts_text;
+  if (quizType === 'en-ru') {
+    qText = correct.en;
+    qSub = 'Выбери перевод на русский';
+    opts_text = opts.map(t => ({ text: t.ru, isCorrect: t === correct }));
+  } else if (quizType === 'ru-en') {
+    qText = correct.ru;
+    qSub = 'Выбери английский термин';
+    opts_text = opts.map(t => ({ text: t.en, isCorrect: t === correct }));
+  } else {
+    qText = correct.emoji + ' ' + catLabel(correct.cat);
+    qSub = 'Какой термин изображён?';
+    opts_text = opts.map(t => ({ text: t.en, isCorrect: t === correct }));
+  }
+
+  document.getElementById('qq-emoji').textContent = correct.emoji;
+  document.getElementById('qq-text').textContent = qText;
+  document.getElementById('qq-sub').textContent = qSub;
+
+  const optsEl = document.getElementById('quiz-opts');
+  optsEl.innerHTML = opts_text.map((o, i) =>
+    `<button class="quiz-opt" onclick="answerQuiz(this, ${o.isCorrect}, '${correct.en.replace(/'/g,'')}', '${correct.ru.replace(/'/g,'')}')">
+      ${o.text}
+    </button>`
+  ).join('');
+
+  quizCurrent++;
+}
+
+function updateTimer() {
+  const el = document.getElementById('quiz-timer');
+  el.textContent = quizTimeLeft;
+  el.classList.toggle('urgent', quizTimeLeft <= 3);
+}
+
+function autoFail() {
+  if (quizAnswered) return;
+  quizAnswered = true;
+  quizWrong++;
+  document.getElementById('q-wrong').textContent = quizWrong;
+  document.querySelectorAll('.quiz-opt').forEach(b => b.classList.add('disabled'));
+  showFeedback(false, '⏰ Время вышло!');
+  document.getElementById('btn-next-q').classList.add('show');
+}
+
+function answerQuiz(btn, isCorrect, en, ru) {
+  if (quizAnswered) return;
+  quizAnswered = true;
+  clearInterval(quizTimerInterval);
+  document.querySelectorAll('.quiz-opt').forEach(b => b.classList.add('disabled'));
+  if (isCorrect) {
+    btn.classList.add('correct');
+    quizCorrect++;
+    document.getElementById('q-correct').textContent = quizCorrect;
+    addXP(15);
+    showFeedback(true, '✅ Правильно! +15 XP');
+  } else {
+    btn.classList.add('wrong');
+    document.querySelectorAll('.quiz-opt').forEach(b => {
+      if (b.textContent.trim() === ru || b.textContent.trim() === en) b.classList.add('correct');
+    });
+    quizWrong++;
+    document.getElementById('q-wrong').textContent = quizWrong;
+    showFeedback(false, '❌ Неверно. Правильный ответ выделен.');
+  }
+  document.getElementById('btn-next-q').classList.add('show');
+}
+
+function showFeedback(ok, msg) {
+  const el = document.getElementById('quiz-fb');
+  el.textContent = msg;
+  el.className = 'quiz-feedback show ' + (ok ? 'ok' : 'fail');
+}
+
+function endQuiz() {
+  clearInterval(quizTimerInterval);
+  userData.quizzesCompleted++;
+  if (quizCorrect === quizTotal) userData._perfectQuiz = true;
+  addXP(20);
+  saveUser();
+  checkAchievements();
+  document.getElementById('quiz-active').style.display = 'none';
+  const res = document.getElementById('quiz-result');
+  const pct = Math.round((quizCorrect / quizTotal) * 100);
+  let emoji = pct >= 80 ? '🎉' : pct >= 50 ? '👍' : '😅';
+  let label = pct >= 80 ? 'Отлично!' : pct >= 50 ? 'Хорошо!' : 'Попробуй ещё раз!';
+  let scoreClass = pct >= 80 ? 'good' : pct >= 50 ? 'ok' : 'bad';
+  document.getElementById('result-emoji').textContent = emoji;
+  document.getElementById('result-score').textContent = quizCorrect + '/' + quizTotal;
+  document.getElementById('result-score').className = 'result-score ' + scoreClass;
+  document.getElementById('result-label').textContent = label;
+  res.classList.add('show');
+}
+
+// ════════════════════════════════════════
+//  STATS
+// ════════════════════════════════════════
+function renderStats() {
+  document.getElementById('s-learned').textContent = userData.learnedIds.length;
+  document.getElementById('s-streak').textContent = userData.streak;
+  document.getElementById('s-quizzes').textContent = userData.quizzesCompleted;
+  document.getElementById('s-xp').textContent = userData.xp;
+
+  const catList = document.getElementById('cat-progress-list');
+  const cats = ['network','devices','security','interface','software','data'];
+  const colors = ['var(--accent)','#a78bfa','#fca5a5','var(--accent3)','var(--accent4)','#f9a8d4'];
+  catList.innerHTML = cats.map((c, i) => {
+    const total = TERMS.filter(t => t.cat === c).length;
+    const done = TERMS.filter((t, idx) => t.cat === c && userData.learnedIds.includes(idx)).length;
+    const pct = total ? Math.round((done / total) * 100) : 0;
+    return `<div class="cat-progress-row">
+      <div class="cat-progress-label">${catLabel(c)}</div>
+      <div class="cat-progress-bar"><div class="cat-progress-fill" style="width:${pct}%;background:${colors[i]}"></div></div>
+      <div class="cat-progress-pct">${pct}%</div>
+    </div>`;
+  }).join('');
+
+  const achGrid = document.getElementById('achievements-grid');
+  achGrid.innerHTML = ACHIEVEMENTS.map(a => {
+    const earned = userData.achievements.includes(a.id);
+    return `<div class="ach-card${earned?' earned':''}">
+      <div class="ach-emoji">${a.emoji}</div>
+      <div class="ach-name">${a.name}</div>
+    </div>`;
+  }).join('');
+}
+
+// ════════════════════════════════════════
+//  RECENT
+// ════════════════════════════════════════
+function renderRecent() {
+  const section = document.getElementById('recently-section');
+  const row = document.getElementById('recently-row');
+  if (!userData.recentIds.length) { section.style.display = 'none'; return; }
+  section.style.display = 'block';
+  row.innerHTML = userData.recentIds.slice(0, 8).map(idx => {
+    const t = TERMS[idx];
+    if (!t) return '';
+    return `<div class="recently-chip" onclick="openModal(${idx})">
+      <div class="rc-en">${t.en}</div>
+      <div class="rc-ru">${t.ru}</div>
+    </div>`;
+  }).join('');
+}
+
+// ════════════════════════════════════════
+//  TOAST
+// ════════════════════════════════════════
+let toastTimeout;
+function showToast(msg, type = 'blue') {
+  clearTimeout(toastTimeout);
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.className = 'toast show ' + type;
+  toastTimeout = setTimeout(() => el.classList.remove('show'), 2500);
+}
+
+// ════════════════════════════════════════
+//  UTILS
+// ════════════════════════════════════════
+function shuffle(arr) {
+  const a = [...arr];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+// ════════════════════════════════════════
+//  INIT
+// ════════════════════════════════════════
+window.addEventListener('DOMContentLoaded', () => {
+  setTimeout(() => {
+    document.getElementById('splash').classList.add('hidden');
+    checkStreak();
+    initCatChips();
+    renderDict();
+    initFlashcards();
+    renderRecent();
+    document.getElementById('dict-count-sub').textContent = TERMS.length + ' терминов';
+  }, 2000);
+});
+</script>
+</body>
+</html>
